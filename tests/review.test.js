@@ -1,10 +1,12 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const {reviewReasons,relationshipGroups} = require("../public/model.js");
+const {reviewReasons,relationshipGroups,indexGroups,localArrows} = require("../public/model.js");
 const model = require("../public/map.json");
 
 function inspect(id, changes) {
-  const nodes = new Map(model.nodes.map(n=>[n.id,{...n,status:"empty",revision:0}]));
+  const fixture = {wire:["screens"],screens:["choice"],choice:[],screen:["api"],api:["screen"]};
+  const nodes = new Map(Object.entries(fixture).map(([id,refs])=>
+    [id,{id,refs:Object.fromEntries(refs.map(source=>[source,"reason"])),status:"empty",revision:0}]));
   for(const [key,[status,revision]] of Object.entries(changes)) {
     Object.assign(nodes.get(key),{status,revision});
   }
@@ -47,4 +49,14 @@ test("both directions group related cards once in legend order and keep their re
       assert.deepEqual(groups.flatMap(([kind,items])=>items.map(i=>[kind,i.node.id,i.reason])),expected);
     }
   }
+});
+
+test("each task belongs to exactly one collapsible deliverable",()=>{
+  const nodes = new Map([["a",{}],["b",{}],["c",{}]]);
+  const groups = [{id:"one",rows:[["a"],["b"]]},{id:"two",rows:[["c"]]}];
+  const byTask = indexGroups(groups,nodes);
+  assert.equal(byTask.get("c"),groups[1]);
+  assert.deepEqual(localArrows([["a","b"],["b","c"],["c","a"]],byTask),[["a","b"]]);
+  assert.throws(()=>indexGroups(groups.slice(0,1),nodes),/Missing/);
+  assert.throws(()=>indexGroups([...groups,groups[0]],nodes),/Invalid/);
 });

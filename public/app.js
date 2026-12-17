@@ -7,7 +7,8 @@ const palette = {
   "In review":["review","◈","レビュー中"],Ready:["ready","◇","着手可"],
   Backlog:["backlog","○","未着手"],Unknown:["unknown","?","状態未設定"],empty:["empty","–","未登録"]
 };
-let nodes, phases, selected, rows, arrows, mode = "graph";
+let nodes, phases, selected, groups, byTask, arrows, mode = "graph";
+const opened = new Set();
 const labels = {graph:"visual", focus:"relations", list:"table"};
 const step = i => String(i+1).padStart(2,"0");
 function add(parent,tag,cls,txt){
@@ -57,8 +58,8 @@ function counters(){
     const totals=aggregate(group),total=sum(Object.values(totals));
     const block=add($("phases"),"button","phase p"+i,""),line=add(block,"span","info",p);
     block.onclick=()=>{
-      if(mode==="focus") switchMode("graph");
-      $(mode+"-"+i).scrollIntoView({block:"start"});
+      switchMode("list");
+      $("list-"+i).scrollIntoView({block:"start"});
     };
     add(line,"span","minor",total?(totals.Done||0)+"/"+total:"—");
     const track=add(block,"span","track","");
@@ -107,15 +108,15 @@ function reference(parent,n,reason,kind){
   if(kind)relationLabel(head,kind);
   add(head,"strong","",n.name);
   badge(head,n.status);
-  add(b,"small","",reason);
+  add(b,"small","",byTask.get(n.id).name+"　"+reason);
   b.onclick=()=>inspect(n.id,true);
 }
 function relationships(parent,n,reverse=false){
   const keys=reverse?n.uses:Object.keys(n.refs);
   const side=add(parent,"div","side","");
-  const text=reverse?"この成果物を使う先":"参照元と必要な情報";
+  const text=reverse?"このタスクの利用先":"参照元と必要な情報";
   add(side,"h3","",text+"　"+keys.length);
-  if(!keys.length)add(side,"p","minor",reverse?"最終成果物です。":"利用者や関係者への聞き取りから始めます。");
+  if(!keys.length)add(side,"p","minor",reverse?"このタスクを参照する作業はありません。":"参照元はありません。");
   for(const [kind,items] of relationshipGroups(n,nodes,reverse)){
     if(mode!=="focus"){
       for(const item of items)reference(side,item.node,item.reason,kind);
@@ -145,7 +146,8 @@ function checks(area,n){
 function details(){
   const n=nodes.get(selected),area=$("selection");
   area.replaceChildren();
-  add(area,"div","phaseName p"+n.p,step(n.p)+"　"+phases[n.p]);
+  renderJumps(n);
+  add(area,"div","phaseName p"+n.p,phases[n.p]+"　/　"+byTask.get(n.id).name);
   add(area,"h2","",n.name);
   const numbers=add(area,"div","counts","");
   if(!n.total)badge(numbers,"empty");
@@ -154,13 +156,13 @@ function details(){
   add(area,"p","",n.out);
   checks(area,n);
   const anchor=add(area,"a","","関連カードをカンバンで開く ↗");
-  anchor.href=board+"?filterQuery="+encodeURIComponent('成果物:"'+n.name+'"');
+  anchor.href=board+"?filterQuery="+encodeURIComponent('タスク:"'+n.name+'"');
   anchor.target="_blank";anchor.rel="noopener";
   if(mode==="focus"){
     const focus=$("relations");
     focus.replaceChildren();
     const current=add(focus,"div","current p"+n.p,"");
-    add(current,"span","phaseName",phases[n.p]);
+    add(current,"span","phaseName",phases[n.p]+"　/　"+byTask.get(n.id).name);
     add(current,"h2","",n.name);
     badge(current,n.status);
     add(current,"p","",n.out);
@@ -187,12 +189,16 @@ function highlight(){
 }
 const mobile=()=>matchMedia("(max-width:940px)").matches;
 function locate(){
+  if(mode==="graph")reveal(selected);
   const target=$(labels[mode]).querySelector('[aria-pressed="true"]');
   if(target)target.scrollIntoView({block:"nearest",inline:"nearest"});
 }
 function inspect(id,jump=false){
   selected=id;
-  details();highlight();
+  details();
+  // Moving the link list can shift rows without changing the total height.
+  if(mode==="graph")draw();
+  else highlight();
   const detail=document.querySelector(".detail");
   detail.scrollTop=0;
   document.querySelector("aside").scrollTop=0;
@@ -217,31 +223,102 @@ function switchMode(next){
   if(mode==="focus")$("relations").scrollIntoView({block:"start"});
   else locate();
 }
+function updateToggles(){
+  $("expand").disabled=opened.size===groups.length;
+  $("collapse").disabled=opened.size===0;
+}
+function setOpen(id,open){
+  if(open)opened.add(id);
+  else opened.delete(id);
+  $("toggle-"+id).setAttribute("aria-expanded",String(open));
+  $("tasks-"+id).hidden=!open;
+}
+function toggleAll(open){
+  for(const g of groups)setOpen(g.id,open);
+  updateToggles();
+  draw();
+}
+function reveal(id){
+  const group=byTask.get(id);
+  if(opened.has(group.id))return;
+  setOpen(group.id,true);
+  updateToggles();
+  draw();
+}
+function renderTask(row,n){
+  const b=add(row,"button","node "+palette[n.status][0],"");
+  b.dataset.key=n.id;
+  b.id="node-"+n.id;
+  add(b,"span","phase-label",phases[n.p]);
+  add(b,"span","name",n.name);
+  const status=add(b,"span","status","");
+  badge(status,n.status,n.total>1?" "+(n.counts.Done||0)+"/"+n.total:"");
+  warning(status,n);
+  if(n.checks.some(c=>c.newer))b.classList.add("recheck");
+  add(b,"span","connections","参照元 "+Object.keys(n.refs).length+"　利用先 "+n.uses.length);
+  b.onclick=()=>inspect(n.id);
+}
+function renderBandTitle(band,g){
+  const tasks=g.rows.flat().map(id=>nodes.get(id));
+  const totals=aggregate(tasks),total=sum(Object.values(totals));
+  const title=add(band,"h3","","");
+  const toggle=add(title,"button","groupToggle","");
+  toggle.id="toggle-"+g.id;
+  toggle.setAttribute("aria-controls","tasks-"+g.id);
+  toggle.onclick=()=>{
+    setOpen(g.id,!opened.has(g.id));
+    updateToggles();
+    draw();
+  };
+  const label=add(toggle,"span","groupName",g.name);
+  const names=[...new Set(tasks.map(t=>t.p))].sort((a,b)=>a-b).map(p=>phases[p]);
+  add(label,"span","minor",names.join(" ・ "));
+  const progress=add(toggle,"span","groupProgress","完了 "+(totals.Done||0)+" / "+total);
+  const bar=add(progress,"span","track","");
+  if(totals.Done)add(bar,"span","done","").style.width=100*totals.Done/total+"%";
+}
 function renderBands(){
   const area=$("bands");
   area.replaceChildren();
-  rows.forEach((group,i)=>{
-    const band=add(area,"section","band p"+i,"");
-    band.id="graph-"+i;
-    const title=add(band,"h3","",phases[i]);
-    title.prepend(Object.assign(document.createElement("b"),{textContent:step(i)}));
-    const grid=add(band,"div","grid","");
-    for(const ids of group){
+  for(const g of groups){
+    const band=add(area,"section","band","");
+    renderBandTitle(band,g);
+    const content=add(band,"div","tasks","");
+    content.id="tasks-"+g.id;
+    const grid=add(content,"div","grid","");
+    for(const ids of g.rows){
       const row=add(grid,"div","row cols"+ids.length,"");
-      for(const id of ids){
-        const n=nodes.get(id);
-        const b=add(row,"button","node "+palette[n.status][0],"");
-        b.dataset.key=id;
-        b.id="node-"+id;
-        add(b,"span","name",n.name);
-        const status=add(b,"span","status","");
-        badge(status,n.status,n.total>1?" "+(n.counts.Done||0)+"/"+n.total:"");
-        warning(status,n);
-        if(n.checks.some(c=>c.newer))b.classList.add("recheck");
-        b.onclick=()=>inspect(n.id);
+      for(const id of ids)renderTask(row,nodes.get(id));
+    }
+    setOpen(g.id,opened.has(g.id));
+  }
+  updateToggles();
+}
+function renderJumps(n){
+  document.querySelector(".jumps")?.remove();
+  const group=byTask.get(n.id);
+  const panel=add($("tasks-"+group.id),"div","jumps","");
+  add(panel,"strong","","「"+n.name+"」の関連タスク");
+  for(const reverse of [false,true]){
+    const sections=relationshipGroups(n,nodes,reverse);
+    if(!sections.length)continue;
+    const row=add(panel,"div","jumpRow","");
+    add(row,"span","minor",reverse?"利用先":"参照元");
+    const links=add(row,"div","jumpLinks","");
+    for(const [kind,items] of sections){
+      for(const {node,reason} of items){
+        const link=add(links,"button","jumpTask "+kind,"");
+        const target=byTask.get(node.id);
+        if(target!==group)add(link,"span","minor",target.name+" / ");
+        add(link,"span","",node.name);
+        link.title=kinds[kind]+"　"+reason;
+        link.onclick=()=>{
+          inspect(node.id,true);
+          if(!mobile())$("node-"+node.id).focus({preventScroll:true});
+        };
       }
     }
-  });
+  }
 }
 function element(tag,props,parent){
   const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
@@ -249,19 +326,14 @@ function element(tag,props,parent){
   parent.append(el);
   return el;
 }
-// Keep long links outside the cards. The detail view also covers links omitted on small screens.
-const longRoutes = { "limits-quality":"right", "accept-spec":"right", "erd-logical":"left", "planTest-cases":"right" };
 // Leave space for distinct arrowheads where multiple inputs enter the same card.
-function inputPorts(rects,limits){
+function inputPorts(rects){
   const inputs=new Map();
   for(const [a,b] of arrows){
     const u=rects.get(a),v=rects.get(b);
-    if(v.row<=u.row)continue;
-    const lane=longRoutes[a+"-"+b];
-    const remote=v.row>u.row+1;
-    if(remote&&(!lane||matchMedia("(max-width:710px)").matches))continue;
+    if(!u||!v||v.row!==u.row+1)continue;
     if(!inputs.has(b))inputs.set(b,[]);
-    inputs.get(b).push({id:a,x:remote?limits[lane]:u.x});
+    inputs.get(b).push({id:a,x:u.x});
   }
   for(const [id,links] of inputs){
     const r=rects.get(id);
@@ -271,29 +343,22 @@ function inputPorts(rects,limits){
     r.ports=new Map(links.map((l,i)=>[l.id,r.x+(i-center)*18]));
   }
 }
-function connector(a,b,rects,limits){
+function connector(a,b,rects){
   const u=rects.get(a),v=rects.get(b);
+  if(!u||!v)return;
   const kind=nodes.get(b).kinds[a]||"base";
   const same=Math.abs(u.y-v.y)<2;
   let path;
   if(same){
-    if(v.left-u.right>60)return;
+    if(v.left<u.right||v.left-u.right>60)return;
     path="M"+u.right+" "+u.y+" H"+v.left;
   }else{
     const gap=v.top-u.bottom;
     const endX=v.ports?.get(a);
     if(gap<0||endX===undefined)return;
-    if(v.row>u.row+1){
-      const route=longRoutes[a+"-"+b];
-      const lane=limits[route];
-      const start = a==="planTest"?32:24;
-      const end = a==="accept"?16:a==="limits"?26:34;
-      path="M"+u.x+" "+u.bottom+" v"+start+" H"+lane+" V"+(v.top-end)+" H"+endX+" V"+v.top;
-    }else{
-      const level = u.x>v.x ? 0.29 : 0.71;
-      const mid=u.bottom+gap*level;
-      path="M"+u.x+" "+u.bottom+" V"+mid+" H"+endX+" V"+v.top;
-    }
+    const level = u.x>v.x ? 0.29 : 0.71;
+    const mid=u.bottom+gap*level;
+    path="M"+u.x+" "+u.bottom+" V"+mid+" H"+endX+" V"+v.top;
   }
   const attrs={d:path,class:"connector "+kind,"data-source":a,"data-target":b,
     "marker-end":"url(#arrow-"+kind+")"};
@@ -307,11 +372,12 @@ function draw(){
   if(!bounds.width)return;
   const rects=new Map();
   for(const id of nodes.keys()){
+    if(!opened.has(byTask.get(id).id))continue;
     const r=$("node-"+id).getBoundingClientRect();
     const left=r.left-bounds.left,top=r.top-bounds.top;
     rects.set(id,{left,top,x:left+r.width/2,y:top+r.height/2,right:left+r.width,bottom:top+r.height});
   }
-  // Compare actual rows so larger gaps between phases don't hide adjacent links.
+  // Breakpoints can split a row into multiple lines.
   const tops=[...new Set([...rects.values()].map(r=>Math.round(r.top)))].sort((a,b)=>a-b);
   for(const r of rects.values())r.row=tops.indexOf(Math.round(r.top));
   svg.replaceChildren();
@@ -324,9 +390,8 @@ function draw(){
   const diamond=element("marker",{id:"diamond",class:"decision",markerWidth:9,markerHeight:9,
     refX:8,refY:4,orient:"auto-start-reverse",markerUnits:"userSpaceOnUse"},defs);
   element("path",{d:"M0,4 L4,0 L8,4 L4,8 Z"},diamond);
-  const limits={left:rects.get("raw").left-12,right:bounds.width-8};
-  inputPorts(rects,limits);
-  for(const [a,b] of arrows)connector(a,b,rects,limits);
+  inputPorts(rects);
+  for(const [a,b] of arrows)connector(a,b,rects);
   highlight();
 }
 async function loadData(){
@@ -335,9 +400,11 @@ async function loadData(){
    if(!r.ok)throw Error("Load error");
    return r.json();
  };
- const [model,progress]=await Promise.all([get("map.json"),get("progress.json")]);
- phases=model.phases;rows=model.rows;arrows=model.arrows;
+ const [model,progress]=await Promise.all([get("map.json?v=5"),get("progress.json")]);
+ phases=model.phases;groups=model.groups;
  nodes=new Map(model.nodes.map(n=>[n.id,n]));
+ byTask=indexGroups(groups,nodes);
+ arrows=localArrows(model.arrows,byTask);
  for(const n of nodes.values()){
    n.counts=progress.counts[n.id]||{};
    n.revision=progress.revisions?.[n.id]||0;
@@ -348,9 +415,13 @@ async function loadData(){
  const time=new Date(progress.updated);
  $("updated").classList.remove("error");
  $("updated").textContent="進捗の最終変更 "+time.toLocaleString("ja-JP",{timeZone:"Asia/Tokyo",dateStyle:"medium",timeStyle:"short"})+" JST";
- if(!selected)selected=model.nodes.find(n=>n.status==="In progress"&&n.id==="choice")?.id||model.nodes.find(n=>n.status==="In progress")?.id||"screens";
- const key=document.activeElement?.dataset.key;
+ if(!nodes.has(selected)){
+   selected=model.nodes.find(n=>n.status==="In progress"&&n.id==="choice")?.id||model.nodes.find(n=>n.status==="In progress")?.id||model.nodes[0].id;
+   opened.add(byTask.get(selected).id);
+ }
+ const key=document.activeElement?.dataset.key,control=document.activeElement?.id;
  counters();workList();renderBands();details();draw();highlight();
+ if(control?.startsWith("toggle-"))$(control)?.focus({preventScroll:true});
  if(key)$(labels[mode]).querySelector('[data-key="'+key+'"]')?.focus({preventScroll:true});
 }
 function refresh(){
@@ -360,6 +431,8 @@ function refresh(){
  });
 }
 for(const button of Object.keys(labels))$(button).onclick=()=>switchMode(button);
+$("expand").onclick=()=>toggleAll(true);
+$("collapse").onclick=()=>toggleAll(false);
 $("close").onclick=()=>{
   document.querySelector(".detail").classList.remove("open");
   $(labels[mode]).querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});

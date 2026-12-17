@@ -1,4 +1,5 @@
 from pathlib import Path
+from graphlib import TopologicalSorter
 import json
 from unittest import TestCase
 
@@ -10,12 +11,33 @@ class DependencyTests(TestCase):
     def setUpClass(cls):
         model = json.loads(Path("public/map.json").read_text())
         cls.nodes = {node["id"]: node for node in model["nodes"]}
+        cls.groups = model["groups"]
         cls.rows = model["rows"]
         cls.arrows = model["arrows"]
+        cls.task_count = len(model["nodes"])
 
-    def test_every_output_in_one_phase_in_reading_order(self):
+    def test_each_task_appears_once_in_one_deliverable(self):
+        self.assertEqual(len(self.nodes), self.task_count)
+        self.assertEqual(len({g["id"] for g in self.groups}), len(self.groups))
+        tasks = []
+        for group in self.groups:
+            self.assertTrue(group["name"].strip())
+            self.assertTrue(group["rows"])
+            for row in group["rows"]:
+                self.assertTrue(row)
+                tasks.extend(row)
+        self.assertCountEqual(tasks, self.nodes.keys())
+        by_id = {g["id"]:g for g in self.groups}
+        self.assertEqual(len(by_id), 7)
+        implementation = {key for key, n in self.nodes.items() if n["p"] == 4}
+        self.assertEqual(len(implementation), 9)
+        self.assertTrue(implementation.issubset(
+            key for row in by_id["code"]["rows"] for key in row))
+
+    def test_each_task_appears_in_one_phase_without_circular_prerequisites(self):
         flat = [key for group in self.rows for row in group for key in row]
         self.assertCountEqual(flat, self.nodes.keys())
+        dependencies = TopologicalSorter()
         for phase, group in enumerate(self.rows):
             for row in group:
                 for key in row:
@@ -30,7 +52,11 @@ class DependencyTests(TestCase):
                             self.assertEqual(self.nodes[source]["p"], phase)
                         else:
                             self.assertIn(kind, ["base", "conditional", "decision"])
-                            self.assertLess(flat.index(source), flat.index(key), (source, key))
+                            dependencies.add(key, source)
+                            # Findings from a prototype can inform an earlier requirements decision.
+                            if kind != "decision":
+                                self.assertLess(flat.index(source), flat.index(key), (source, key))
+        dependencies.prepare()
 
     def test_arrows_are_real_and_all_outputs_reach_submission(self):
         for source, target in self.arrows:
@@ -46,16 +72,21 @@ class DependencyTests(TestCase):
 
     def test_decisions_and_tests_have_evidence(self):
         for target, sources in {
-            "existing": {"limits","external"}, "poc": {"limits","quality","fn"},
-            "choice": {"existing","poc","data"}, "accept": {"external","data"},
-            "spec": {"if"}, "screens": {"state"}, "nav": {"state"},
-            "dev": {"auth","handler","monitor"}, "test": {"monitor","cases","poc"}
+            "poc": {"limits","quality","fn"}, "rules": {"poc","data","external"},
+            "choice": {"limits","external","poc","data"}, "arch": {"choice","external"},
+            "spec": {"arch","security"}, "screens": {"choice"}, "nav": {"state"},
+            "connect": {"auth","security","cases"}, "local": {"connect","spec"},
+            "remote": {"external","auth","adapter"}, "friends": {"local","remote"},
+            "chat": {"connect","friends"}, "receipt": {"chat","adapter"},
+            "notify": {"chat","receipt","security"}, "share": {"friends","rules"},
+            "ranging": {"share","connect","chat","poc"},
+            "test": {"cases","poc","ranging","notify","receipt"}
         }.items():
             self.assertTrue(sources.issubset(self.nodes[target]["refs"]), target)
 
     def test_revisions_are_only_order_numbers(self):
         snapshot = {"updated":"2026-12-17T01:00:00+00:00", "counts":{"wire":{"Done":1}}}
         validate(dict(snapshot, revisions={"wire":1, "choice":0}))
-        for invalid in ({"wire":True},{"other":1},{"wire":-1},{"wire":"sensitive"},{"wire":47}):
+        for invalid in ({"wire":True},{"other":1},{"wire":-1},{"wire":"sensitive"},{"wire":self.task_count+1}):
             with self.assertRaises(ValueError):
                 validate(dict(snapshot, revisions=invalid))

@@ -1,5 +1,5 @@
 "use strict";
-// Each rank compares the last observed update of two deliverables, without publishing issue history.
+// Each rank compares the last observed update of two tasks, without publishing issue history.
 function reviewReasons(node, nodes) {
   if (node.status !== "Done") return [];
   const seen = new Set([node.id]);
@@ -33,4 +33,21 @@ function relationshipGroups(node, nodes, reverse=false) {
   return [...groups].filter(([,items])=>items.length);
 }
 
-if (typeof module !== "undefined") module.exports = {reviewReasons,relationshipGroups};
+// The same deliverable can span multiple phases. Its position is not a dependency.
+function indexGroups(groups, nodes) {
+  const byTask = new Map();
+  for (const group of groups) {
+    for (const id of group.rows.flat()) {
+      if (!nodes.has(id) || byTask.has(id)) throw new Error("Invalid group membership");
+      byTask.set(id, group);
+    }
+  }
+  if (nodes.size !== byTask.size) throw new Error("Missing task");
+  return byTask;
+}
+
+function localArrows(arrows, byTask) {
+  return arrows.filter(([a,b])=>byTask.get(a)===byTask.get(b));
+}
+
+if (typeof module !== "undefined") module.exports = {reviewReasons,relationshipGroups,indexGroups,localArrows};

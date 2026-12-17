@@ -4,34 +4,33 @@
 <meta name="color-scheme" content="dark"><meta name="theme-color" content="#111111">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>開発ロードマップ</title>
-<link rel="stylesheet" href="./style.css?v=7">
-<link rel="stylesheet" href="./connections.css?v=7">
-<script src="./model.js?v=7" defer></script>
-<script src="./connections.js?v=7" defer></script>
-<script src="./app.js?v=7" defer></script>
+<link rel="stylesheet" href="./style.css?v=8">
+<link rel="stylesheet" href="./connections.css?v=8">
+<script src="./model.js?v=8" defer></script>
+<script src="./connections.js?v=8" defer></script>
+<script src="./app.js?v=8" defer></script>
 </head><body>
 <header><div class="wrap bar"><div class="brand"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><path d="M5 6v17M5 16h9q8 0 8-8V6" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="5" cy="6" r="3.5"/><circle cx="5" cy="23" r="3.5"/><circle cx="22" cy="6" r="3.5"/></g></svg>開発ロードマップ</div><label class="progressPicker">進捗を表示<select id="project" disabled><option value="general">非表示</option></select></label><a id="board" hidden target="_blank" rel="noopener">GitHub Projects ↗</a></div></header>
 <main class="wrap">
-<section class="heading"><div><h1>成果物と依存関係</h1><div id="updated" role="status">読み込んでいます…</div></div><div id="ratio"></div></section>
-<nav id="phases" aria-label="工程別のタスク一覧へ移動"></nav>
+<section class="heading"><div><h1>開発工程と依存関係</h1><div id="updated" role="status">読み込んでいます…</div></div><div id="ratio"></div></section>
+<nav id="phases" aria-label="指定した工程へ移動"></nav>
 <div class="dashboard">
 <section class="map">
-<div class="bar"><h2>成果物とタスク</h2><div class="switch"><button id="graph" aria-pressed="true">全体図</button><button id="focus" aria-pressed="false">関連図</button><button id="list" aria-pressed="false">一覧</button></div></div>
-<p class="reading">成果物を開くとタスクが表示されます。矢印は<strong>参照元 → 利用先</strong>を示します。</p>
+<div class="bar"><h2>工程別のタスク</h2><div class="switch"><button id="graph" aria-pressed="true">全体図</button><button id="focus" aria-pressed="false">関連図</button><button id="list" aria-pressed="false">一覧</button></div></div>
+<p class="reading">上から順に開発の流れを示します。矢印は<strong>参照元 → 利用先</strong>を示します。</p>
 <div id="legend"></div>
 <div id="visual">
 <div class="diagramTools">
 <div class="guide" id="guide" role="group" aria-label="参照関係の凡例"></div>
-<div class="toggles"><button id="expand" disabled>すべて開く</button><button id="collapse" disabled>すべて閉じる</button></div>
 </div>
 <div id="roadmap"><svg id="links" aria-hidden="true"></svg><div id="bands"></div></div>
 </div>
 <div id="relations" hidden></div>
 <div hidden id="table"></div>
-<p class="note">全体図は主な依存関係を表示します。タスクを選ぶと参照元と利用先が強調されます。閉じた成果物の線は見出しに集約されます。</p>
+<p class="note">全体図は主な依存関係を表示します。タスクを選ぶと参照元と利用先が強調されます。</p>
 </section>
 <aside><section id="now" hidden><h2>進行中</h2><div id="work"></div><div id="alerts"></div></section><section class="detail"><button id="close" aria-label="詳細を閉じる">×</button><div id="selection" aria-live="polite"></div></section></aside>
 </div>
-<footer>上部の工程名で工程別の一覧に移動します。<span id="syncInfo" hidden>タスクの枠線はカンバンのステータス色です。要再確認の表示は完了件数に影響しません。<br>GitHub Projects の「タスク」を設定した未アーカイブのカードを集計。進捗率は集計対象のIssueに対する完了件数の割合です。「Issueなし」のタスクは分母に含みません。<br>定期更新は毎時13分・43分の予定です。GitHub Actions の混雑などで反映が遅れる場合があります。</span></footer>
+<footer>上部の工程名を選ぶと、その工程に移動します。<span id="syncInfo" hidden>タスクの枠線はカンバンのステータス色です。要再確認の表示は完了件数に影響しません。<br>GitHub Projects の「タスク」を設定した未アーカイブのカードを集計。進捗率は集計対象のIssueに対する完了件数の割合です。「Issueなし」のタスクは分母に含みません。<br>定期更新は毎時13分・43分の予定です。GitHub Actions の混雑などで反映が遅れる場合があります。</span></footer>
 <noscript>依存関係図の表示にはJavaScriptが必要です。</noscript>
 </main></body></html>

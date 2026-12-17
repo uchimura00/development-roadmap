@@ -1,23 +1,14 @@
-/* Keep long routes outside the task grid, including when groups are collapsed. */
+/* Keep long routes outside the task grid. */
 #roadmap{--gutter:clamp(40px,4.2vw,70px);padding:0 var(--gutter)}
-#bands{gap:30px}
 #links .connector{opacity:.72;stroke-width:1.5}
 #links:has(.linked) .connector:not(.linked){opacity:.48}
 #links .connector.linked{opacity:1;stroke-width:2.4}
 #links marker path{stroke:none}
 #links .connector.linked.conditional{stroke-dasharray:6 4}
-.tasks{padding-block:28px}
 @media(max-width:940px){
   #roadmap{--gutter:34px}
 }
 @media(max-width:710px){
   #roadmap{--gutter:23px}
   #bands{gap:26px}
-  .tasks{padding:24px 10px}
-  .row{grid-template-columns:minmax(0,1fr);gap:32px}
-  .grid{gap:32px}
-  .groupToggle{gap:9px;padding:12px 10px}
-  .groupName{min-width:0}
-  .groupProgress{min-width:0}
-  .groupName .minor{font-size:11px}
 }

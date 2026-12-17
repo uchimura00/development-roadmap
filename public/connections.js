@@ -1,22 +1,16 @@
 "use strict";
 
-// Collapsing a deliverable projects each edge onto its header. Keep the
-// original endpoints so a selected task can still highlight its own links.
-function visibleEdges(nodes, arrows, endpoint, selected) {
+// The overview shows the main dependencies. Selection adds all direct links.
+function visibleEdges(nodes,arrows,selected){
   const edges=new Map();
   function connect(source,target){
-    const from=endpoint.get(source),to=endpoint.get(target);
-    if(from===to)return;
     const kind=nodes.get(target).kinds[source]||"base";
     const linked=selected===source||selected===target;
-    const key=from+"→"+to;
-    if(kind==="mutual" && edges.get(to+"→"+from)?.kind==="mutual")return;
-    const prior=edges.get(key);
-    if(!prior || linked && !prior.linked)
-      edges.set(key,{source,target,from,to,kind,linked});
+    if(kind==="mutual" && edges.get(target+"→"+source)?.kind==="mutual")return;
+    edges.set(source+"→"+target,{source,target,kind,linked});
   }
   for(const [a,b] of arrows)connect(a,b);
-  if(selected && endpoint.get(selected)===selected){
+  if(selected){
     const n=nodes.get(selected);
     for(const id of Object.keys(n.refs))connect(id,selected);
     for(const id of n.uses)connect(selected,id);
@@ -24,21 +18,15 @@ function visibleEdges(nodes, arrows, endpoint, selected) {
   return [...edges.values()];
 }
 
-function measureGraph(groups,opened,bounds){
-  const endpoint=new Map(),boxes=new Map();
-  for(const group of groups){
-    const open=opened.has(group.id);
-    for(const id of group.rows.flat()){
-      const visible=open?id:"toggle-"+group.id;
-      endpoint.set(id,visible);
-      if(boxes.has(visible))continue;
-      const r=document.getElementById(open?"node-"+id:visible).getBoundingClientRect();
-      const left=r.left-bounds.left,top=r.top-bounds.top;
-      boxes.set(visible,{group:group.id,header:!open,left,top,
-        right:left+r.width,bottom:top+r.height,x:left+r.width/2,y:top+r.height/2});
-    }
+function measureGraph(nodes,bounds){
+  const boxes=new Map();
+  for(const {id,p} of nodes.values()){
+    const r=document.getElementById("node-"+id).getBoundingClientRect();
+    const left=r.left-bounds.left,top=r.top-bounds.top;
+    boxes.set(id,{group:p,left,top,right:left+r.width,bottom:top+r.height,
+      x:left+r.width/2,y:top+r.height/2});
   }
-  return {endpoint,boxes};
+  return boxes;
 }
 
 function indexRows(boxes){
@@ -130,12 +118,12 @@ function route(edge,width,gutter,lanes){
 function routeEdges(edges,boxes,width,gutter){
   indexRows(boxes);
   const lanes={left:[],right:[]};
-  const routes=edges.map(e=>({...e,u:boxes.get(e.from),v:boxes.get(e.to)}));
+  const routes=edges.map(e=>({...e,u:boxes.get(e.source),v:boxes.get(e.target)}));
   routes.sort((a,b)=>Math.min(a.u.top,a.v.top)-Math.min(b.u.top,b.v.top));
   for(const e of routes){
     const {u,v}=e;
     const neighbors=u.row===v.row && Math.max(u.left,v.left)-Math.min(u.right,v.right)<60;
-    const adjacent=Math.abs(u.row-v.row)===1 && (u.group===v.group || u.header&&v.header);
+    const adjacent=Math.abs(u.row-v.row)===1 && u.group===v.group;
     if(!neighbors&&!adjacent)assignLane(e,lanes);
     ends(e);
   }

@@ -51,7 +51,7 @@ test("both directions group related cards once in legend order and keep their re
   }
 });
 
-test("each task belongs to exactly one collapsible deliverable",()=>{
+test("each task belongs to exactly one deliverable",()=>{
   const nodes = new Map([["a",{}],["b",{}],["c",{}]]);
   const groups = [{id:"one",rows:[["a"],["b"]]},{id:"two",rows:[["c"]]}];
   const byTask = indexGroups(groups,nodes);

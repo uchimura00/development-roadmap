@@ -14,8 +14,7 @@ const palette = {
   "In review":["review","◈","レビュー中"],Ready:["ready","◇","着手可"],
   Backlog:["backlog","○","未着手"],Unknown:["unknown","?","状態未設定"],empty:["empty","–","Issueなし"]
 };
-let nodes, phases, selected, groups, byTask, arrows, mode = "graph";
-const opened = new Set();
+let nodes, phases, selected, rows, groups, byTask, arrows, mode = "graph";
 const labels = {graph:"visual", focus:"relations", list:"table"};
 const step = i => String(i+1).padStart(2,"0");
 function add(parent,tag,cls,txt){
@@ -64,8 +63,9 @@ function counters(){
     const totals=aggregate(group),total=sum(Object.values(totals));
     const block=add($("phases"),"button","phase p"+i,""),line=add(block,"span","info",p);
     block.onclick=()=>{
-      switchMode("list");
-      $("list-"+i).scrollIntoView({block:"start"});
+      if(mode==="focus")switchMode("graph");
+      document.querySelector(".detail").classList.remove("open");
+      $(mode+"-"+i).scrollIntoView({block:"start"});
     };
     add(line,"span","minor",tracked?(total?(totals.Done||0)+"/"+total:"—"):group.length+"件");
     const track=add(block,"span","track","");
@@ -153,7 +153,6 @@ function checks(area,n){
 function details(){
   const n=nodes.get(selected),area=$("selection");
   area.replaceChildren();
-  renderJumps(n);
   add(area,"div","phaseName p"+n.p,phases[n.p]+"　/　"+byTask.get(n.id).name);
   add(area,"h2","",n.name);
   const numbers=add(area,"div","counts","");
@@ -198,14 +197,12 @@ function highlight(){
 }
 const mobile=()=>matchMedia("(max-width:940px)").matches;
 function locate(){
-  if(mode==="graph")reveal(selected);
   const target=$(labels[mode]).querySelector('[aria-pressed="true"]');
   if(target)target.scrollIntoView({block:"nearest",inline:"nearest"});
 }
 function inspect(id,jump=false){
   selected=id;
   details();
-  // Moving the link list can shift rows without changing the total height.
   if(mode==="graph")draw();
   else highlight();
   const detail=document.querySelector(".detail");
@@ -232,33 +229,11 @@ function switchMode(next){
   if(mode==="focus")$("relations").scrollIntoView({block:"start"});
   else locate();
 }
-function updateToggles(){
-  $("expand").disabled=opened.size===groups.length;
-  $("collapse").disabled=opened.size===0;
-}
-function setOpen(id,open){
-  if(open)opened.add(id);
-  else opened.delete(id);
-  $("toggle-"+id).setAttribute("aria-expanded",String(open));
-  $("tasks-"+id).hidden=!open;
-}
-function toggleAll(open){
-  for(const g of groups)setOpen(g.id,open);
-  updateToggles();
-  draw();
-}
-function reveal(id){
-  const group=byTask.get(id);
-  if(opened.has(group.id))return;
-  setOpen(group.id,true);
-  updateToggles();
-  draw();
-}
 function renderTask(row,n){
   const b=add(row,"button","node "+(tracked?palette[n.status][0]:"general"),"");
   b.dataset.key=n.id;
   b.id="node-"+n.id;
-  add(b,"span","phase-label",phases[n.p]);
+  add(b,"span","deliverable",byTask.get(n.id).name);
   add(b,"span","name",n.name);
   if(tracked){
     const status=add(b,"span","status","");
@@ -266,74 +241,24 @@ function renderTask(row,n){
     warning(status,n);
   }
   if(n.checks.some(c=>c.newer))b.classList.add("recheck");
-  add(b,"span","connections","参照元 "+Object.keys(n.refs).length+"　利用先 "+n.uses.length);
   b.onclick=()=>inspect(n.id);
-}
-function renderBandTitle(band,g){
-  const tasks=g.rows.flat().map(id=>nodes.get(id));
-  const totals=aggregate(tasks),total=sum(Object.values(totals));
-  const title=add(band,"h3","","");
-  const toggle=add(title,"button","groupToggle","");
-  toggle.id="toggle-"+g.id;
-  toggle.setAttribute("aria-controls","tasks-"+g.id);
-  toggle.onclick=()=>{
-    setOpen(g.id,!opened.has(g.id));
-    updateToggles();
-    draw();
-  };
-  const label=add(toggle,"span","groupName",g.name);
-  const names=[...new Set(tasks.map(t=>t.p))].sort((a,b)=>a-b).map(p=>phases[p]);
-  add(label,"span","minor",names.join(" ・ "));
-  if(!tracked || !total){
-    add(toggle,"span","groupProgress",tracked?"Issueなし":tasks.length+" タスク");
-    return;
-  }
-  const progress=add(toggle,"span","groupProgress","完了 "+(totals.Done||0)+" / "+total);
-  const bar=add(progress,"span","track","");
-  if(totals.Done)add(bar,"span","done","").style.width=100*totals.Done/total+"%";
 }
 function renderBands(){
   const area=$("bands");
   area.replaceChildren();
-  for(const g of groups){
+  rows.forEach((phaseRows,i)=>{
     const band=add(area,"section","band","");
-    renderBandTitle(band,g);
-    const content=add(band,"div","tasks","");
-    content.id="tasks-"+g.id;
-    const grid=add(content,"div","grid","");
-    for(const ids of g.rows){
-      const row=add(grid,"div","row cols"+ids.length,"");
+    band.id="graph-"+i;
+    const title=add(band,"h3","","");
+    add(title,"span","number",step(i));
+    add(title,"span","",phases[i]);
+    add(title,"span","minor",phaseRows.flat().length+" タスク");
+    const grid=add(band,"div","grid","");
+    for(const ids of phaseRows){
+      const row=add(grid,"div","row","");
       for(const id of ids)renderTask(row,nodes.get(id));
     }
-    setOpen(g.id,opened.has(g.id));
-  }
-  updateToggles();
-}
-function renderJumps(n){
-  document.querySelector(".jumps")?.remove();
-  const group=byTask.get(n.id);
-  const panel=add($("tasks-"+group.id),"div","jumps","");
-  add(panel,"strong","","「"+n.name+"」の関連タスク");
-  for(const reverse of [false,true]){
-    const sections=relationshipGroups(n,nodes,reverse);
-    if(!sections.length)continue;
-    const row=add(panel,"div","jumpRow","");
-    add(row,"span","minor",reverse?"利用先":"参照元");
-    const links=add(row,"div","jumpLinks","");
-    for(const [kind,items] of sections){
-      for(const {node,reason} of items){
-        const link=add(links,"button","jumpTask "+kind,"");
-        const target=byTask.get(node.id);
-        if(target!==group)add(link,"span","minor",target.name+" / ");
-        add(link,"span","",node.name);
-        link.title=kinds[kind]+"　"+reason;
-        link.onclick=()=>{
-          inspect(node.id,true);
-          if(!mobile())$("node-"+node.id).focus({preventScroll:true});
-        };
-      }
-    }
-  }
+  });
 }
 function element(tag,props,parent){
   const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
@@ -345,8 +270,8 @@ function draw(){
   if(!nodes||mode!=="graph")return;
   const bounds=svg.getBoundingClientRect();
   if(!bounds.width)return;
-  const {endpoint,boxes}=measureGraph(groups,opened,bounds);
-  const edges=visibleEdges(nodes,arrows,endpoint,selected);
+  const boxes=measureGraph(nodes,bounds);
+  const edges=visibleEdges(nodes,arrows,selected);
   const gutter=$("bands").getBoundingClientRect().left-bounds.left;
   svg.replaceChildren();
   const defs=element("defs",{},svg);
@@ -379,7 +304,7 @@ function renderProgress(progress,message,error=false){
   const x=window.scrollX,y=window.scrollY;
   const sidebar=document.querySelector("aside"),detail=document.querySelector(".detail");
   const sideTop=sidebar.scrollTop,detailTop=detail.scrollTop;
-  const key=document.activeElement?.dataset.key,control=document.activeElement?.id;
+  const key=document.activeElement?.dataset.key;
   tracked=Boolean(progress);
   applyProgress(nodes,progress);
   configureView();
@@ -387,10 +312,8 @@ function renderProgress(progress,message,error=false){
   $("updated").textContent=message;
   if(!nodes.has(selected)){
     selected=[...nodes.values()].find(n=>n.status==="In progress")?.id||nodes.keys().next().value;
-    opened.add(byTask.get(selected).id);
   }
   counters();workList();renderBands();details();draw();highlight();
-  if(control?.startsWith("toggle-"))$(control)?.focus({preventScroll:true});
   if(key)$(labels[mode]).querySelector('[data-key="'+key+'"]')?.focus({preventScroll:true});
   sidebar.scrollTop=sideTop;
   detail.scrollTop=detailTop;
@@ -428,7 +351,7 @@ function changeProject(){
 
 async function loadData(){
   const [model,config]=await Promise.all([getJSON("generic.json"),getJSON("projects.json").catch(()=>null)]);
-  phases=model.phases;groups=model.groups;
+  phases=model.phases;rows=model.rows;groups=model.groups;
   nodes=new Map(model.nodes.map(n=>[n.id,n]));
   byTask=indexGroups(groups,nodes);
   arrows=model.arrows;
@@ -448,8 +371,6 @@ async function loadData(){
   setInterval(()=>{if(profile)refresh()},5*60*1000);
 }
 for(const button of Object.keys(labels))$(button).onclick=()=>{if(selected)switchMode(button)};
-$("expand").onclick=()=>toggleAll(true);
-$("collapse").onclick=()=>toggleAll(false);
 $("close").onclick=()=>{
   document.querySelector(".detail").classList.remove("open");
   $(labels[mode]).querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});

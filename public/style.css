@@ -49,10 +49,7 @@ button:focus-visible,a:focus-visible,.node:focus-visible{outline:2px solid var(-
 .reading{color:var(--muted);font-size:13px;margin-top:12px}
 .reading strong{color:white;font-weight:600}
 .diagramTools{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-bottom:16px;border-top:1px solid var(--rule);padding-top:14px}
-.guide,.toggles{display:flex;gap:7px 18px;flex-wrap:wrap}
-.toggles button{font-size:13px;color:var(--accent);padding:5px 0}
-.toggles button:disabled{color:var(--muted);opacity:.6;cursor:default}
-.toggles button:enabled:hover{text-decoration:underline}
+.guide{display:flex;gap:7px 18px;flex-wrap:wrap}
 .base{--relation:#7ebaff}
 .conditional{--relation:#b6c9e1}
 .decision{--relation:#53dbe9}
@@ -69,26 +66,13 @@ button:focus-visible,a:focus-visible,.node:focus-visible{outline:2px solid var(-
 .connector.linked{opacity:1;stroke-width:2.5}
 #links marker path{fill:var(--relation)}
 #bands,.grid{display:grid}
-#bands{gap:14px}
-.grid{gap:46px}
-.band{background:var(--tint);border-radius:12px;border:1px solid var(--rule);min-width:0}
-.band h3{margin:0}
-.groupToggle{display:flex;gap:16px;align-items:center;padding:15px 20px;width:100%;text-align:left;border-radius:12px}
-.groupToggle:before{content:"";width:8px;height:8px;flex:none;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(-45deg)}
-.groupToggle[aria-expanded=true]:before{transform:rotate(45deg)}
-.groupToggle:hover,.groupToggle[aria-expanded=true]{color:var(--accent)}
-.groupName{font-size:16px;line-height:1.4}
-.groupName .minor{display:block;margin-top:4px;font-size:12px;font-weight:400}
-.groupProgress{color:var(--phase);margin-left:auto;min-width:116px;font-size:13px;font-weight:500;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.tasks{border-top:1px solid var(--rule);padding:22px}
-.phase-label,.connections{font-size:12px;color:var(--muted)}
-.connections{white-space:nowrap}
-.jumps{margin-top:20px;border-top:1px solid var(--rule);padding-top:16px;font-size:14px}
-.jumpRow{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:baseline;margin-top:10px}
-.jumpLinks{display:flex;flex-wrap:wrap;gap:8px}
-.jumpTask{font-size:13px;background:var(--panel);color:var(--relation);padding:5px 10px;border-radius:6px;text-align:left;overflow-wrap:anywhere}
-.jumpTask:hover{box-shadow:inset 0 0 0 1px var(--relation)}
-.jumpTask .minor{font-size:12px}
+#bands{gap:30px}
+.grid{gap:46px;padding:28px 18px;border-top:1px solid var(--rule)}
+.band{background:var(--tint);border-radius:12px;border:1px solid var(--rule);min-width:0;scroll-margin-top:16px}
+.band h3{margin:0;display:flex;gap:12px;align-items:center;padding:12px 18px;font-size:16px}
+.band .number{color:var(--accent);font-size:14px;font-variant-numeric:tabular-nums}
+.band .minor{margin-left:auto;font-weight:400}
+.deliverable{font-size:12px;color:var(--muted);text-wrap:balance}
 .row{display:grid;gap:26px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .node{position:relative;z-index:2;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:12px 6px;min-height:82px;border:1px solid #505050;background:#151515;border-radius:9px;line-height:1.45}
 .node.empty{border-style:dashed;color:var(--muted)}
@@ -145,7 +129,7 @@ button:focus-visible,a:focus-visible,.node:focus-visible{outline:2px solid var(-
 .columns .ref:hover{background:var(--panel)}
 footer{padding:22px 0 34px}
 @media(max-width:1160px){
-.dashboard{grid-template-columns:minmax(0,1fr) 278px;gap:12px}section.map,aside section{padding:13px}.wrap{width:96%}#phases{gap:8px}.phase{font-size:13px;padding:8px}.tasks{padding:18px}.row{gap:19px}
+.dashboard{grid-template-columns:minmax(0,1fr) 278px;gap:12px}section.map,aside section{padding:13px}.wrap{width:96%}#phases{gap:8px}.phase{font-size:13px;padding:8px}.grid{padding-inline:12px}.row{gap:19px}
 }
 @media(max-width:940px){
 .dashboard{display:flex;flex-direction:column}.dashboard>*{width:100%}aside{position:static;order:-1;max-height:none;overflow:visible}
@@ -157,15 +141,10 @@ footer{padding:22px 0 34px}
 }
 @media(max-width:710px){
 .wrap{width:94%}.brand,header a{font-size:12px}.brand{gap:4px}.brand svg{width:20px}.heading{display:block;margin:14px 0 8px}#ratio strong{font-size:22px}#phases{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.phase,.minor,#legend,.note{font-size:12px}.phase .info{flex-wrap:wrap;gap:0 4px}#legend,.guide{gap:4px 9px}h2{font-size:16px}section.map{padding:10px}.switch button{padding:5px 9px;font-size:13px}#work .line{font-size:13px;min-height:32px}.map>.bar{flex-wrap:wrap}
-.row{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:38px 18px}
-.grid{gap:38px}#bands{gap:12px}.row.cols1,.row.cols3 .node:last-child{grid-column:1/-1}
-.row.cols1{grid-template-columns:1fr}
-.groupToggle{padding:14px 12px;gap:10px}
-.groupName{font-size:14px}
-.groupProgress{min-width:72px;font-size:12px}
-.tasks{padding:14px 10px}
-.connections,.phase-label{font-size:11px}
-.jumpRow{grid-template-columns:1fr;gap:5px}
+.row{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);gap:36px}
+.grid{gap:36px;padding:24px 10px}
+.band h3{padding:10px 12px;font-size:15px;gap:8px}
+.deliverable{font-size:11px}
 .node{min-height:80px;padding:12px 4px;gap:8px}.node .badge,.flag{font-size:11px}.node .badge{padding:2px 5px}.guide span{font-size:12px}.guide .relation-icon{width:24px}
 .columns{grid-template-columns:1fr;gap:0}
 }

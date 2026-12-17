@@ -3,7 +3,7 @@
     "id": "graduation",
     "name": "卒業制作",
     "board": "https://github.com/users/uchimura00/projects/5",
-    "snapshot": "snapshot.json",
+    "baseline": "2026-12-17T15:14:18+00:00",
     "progress": "progress.json"
   }
 ]

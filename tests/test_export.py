@@ -3,7 +3,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from scripts.export import STAGES, export, validate
+from unittest.mock import patch
+from datetime import datetime
+from scripts.export import STAGES, TASKS, STATUSES, export, validate
+from scripts.projects import aggregate, items
 
 
 class SnapshotTests(TestCase):
@@ -26,51 +29,87 @@ class SnapshotTests(TestCase):
                 validate(dict(data, revisions=invalid))
 
 
+def card(task="dev", status="Done", **changes):
+    name = next(name for name, key in TASKS.items() if key == task)
+    return dict({"type": "ISSUE", "task": {"name": name}, "isArchived": False,
+                 "status": {"name": status}}, **changes)
+
+
 class ProjectTests(TestCase):
     def setUp(self):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        self.scripts = Path(directory.name) / "scripts"
-        self.public = Path(directory.name) / "public"
-        self.scripts.mkdir()
-        self.public.mkdir()
-        self.first = dict(id="example", name="Example", snapshot="snapshot.json",
+        self.public = Path(directory.name)
+        self.first = dict(id="example", name="Example",
                           board="https://github.com/users/example/projects/1", progress="progress.json")
-        self.second = dict(id="sample-2", name="Sample", snapshot="snapshot-sample-2.json",
-                           board="https://github.com/orgs/sample/projects/2", progress="progress-sample-2.json")
-        self.data = dict(updated="2026-12-18T08:00:00+09:00", counts={"dev": {"Done": 3}})
-        self.other = dict(self.data, counts={"dev": {"Ready": 2}, "existing": {"Backlog": 1}})
-        (self.scripts / self.first["snapshot"]).write_text(json.dumps(self.data))
-        (self.scripts / self.second["snapshot"]).write_text(json.dumps(self.other))
+        self.second = dict(id="sample-2", name="Sample",
+                           board="https://github.com/orgs/sample/projects/2", progress="progress-sample.json")
 
     def publish(self, *projects):
         (self.public / "projects.json").write_text(json.dumps(projects))
-        export(self.scripts, self.public)
+        export(self.public)
 
-    def test_separate_projects_use_the_same_generic_task_ids(self):
+    @patch("scripts.export.items")
+    def test_separate_projects_use_the_same_generic_task_ids(self, read):
+        read.side_effect = [[card()] * 3, [card(status="Ready")] * 2]
         self.publish(self.first, self.second)
-        self.assertEqual(json.loads((self.public / self.first["progress"]).read_text()), self.data)
-        self.assertEqual(json.loads((self.public / self.second["progress"]).read_text()), self.other)
+        for project, expected in [(self.first, {"Done": 3}), (self.second, {"Ready": 2})]:
+            data = json.loads((self.public / project["progress"]).read_text())
+            self.assertEqual(data["counts"], {"dev": expected})
 
-    def test_invalid_project_prevents_partial_export(self):
-        (self.scripts / self.second["snapshot"]).write_text(json.dumps(dict(self.other, title="private")))
-        with self.assertRaises(ValueError):
-            self.publish(self.first, self.second)
-        self.assertFalse((self.public / self.first["progress"]).exists())
+    @patch("scripts.export.items")
+    def test_inaccessible_project_prevents_partial_export(self, read):
+        for invalid in [[], [None], [card(type="REDACTED")], [dict(card(), task={"name":"unknown"})]]:
+            read.side_effect = [[card()], invalid]
+            with self.assertRaises((ValueError, RuntimeError)):
+                self.publish(self.first, self.second)
+            self.assertFalse((self.public / self.first["progress"]).exists())
 
-    def test_no_collisions_or_unrelated_files(self):
-        for key in ("id", "board", "snapshot", "progress"):
+    @patch("scripts.export.items")
+    def test_no_collisions_or_unrelated_files(self, read):
+        for key in ("id", "board", "progress"):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 self.publish(self.first, {**self.second, key: self.first[key]})
-        for fields in ({"id":"general"}, {"snapshot": "../snapshot.json"}, {"progress": "/progress.json"},
-                       {"progress": "generic.json"}, {"progress": "projects.json"},
-                       {"progress": "progress-../index.html"}, {"board": "javascript:alert(1)"}):
-            with self.subTest(fields=fields), self.assertRaises(ValueError):
-                self.publish(dict(self.first, **fields))
-        self.assertFalse((self.public / self.first["progress"]).exists())
-
-    def test_no_writes_through_symlinks(self):
+        for fields in ({"id":"general"}, {"baseline": "2026-01-01"}, {"progress": "/progress.json"},
+                       {"progress": "generic.json"}, {"progress": "progress-../index.html"},
+                       {"board": "javascript:alert(1)"}):
+            with self.assertRaises(ValueError):
+                self.publish({**self.first, **fields})
         (self.public / self.first["progress"]).symlink_to(self.public / "generic.json")
         with self.assertRaises(ValueError):
             self.publish(self.first)
-        self.assertFalse((self.public / "generic.json").exists())
+        read.assert_not_called()
+
+    def test_only_aggregate_counts_and_relative_order(self):
+        before = "2026-12-10T00:00:00Z"
+        after = "2026-12-11T00:00:00Z"
+        cards = [card(isArchived=True), dict(card(), task=None), card(content={"lastEditedAt": before}),
+                 card("fn", content={"closedAt": after, "body":"PRIVATE"}),
+                 card("fn", status="Ready"), card("wire", status="other"),
+                 dict(card("api"), status=None), dict(card("data"), status={"name":"Done", "updatedAt": after})]
+        data = aggregate(cards, TASKS, STATUSES, datetime.fromisoformat("2026-12-10T12:00:00+00:00"))
+        self.assertEqual(data["counts"], {"dev":{"Done":1}, "fn":{"Ready":1,"Done":1},
+                                           "wire":{"Unknown":1}, "api":{"Unknown":1}, "data":{"Done":1}})
+        self.assertEqual(data["revisions"], dict(dict.fromkeys(STAGES, 0), fn=1, data=1))
+        self.assertNotIn("PRIVATE", json.dumps(data))
+        self.assertNotIn(after, json.dumps(data))
+        self.assertEqual(aggregate(cards, TASKS, STATUSES)["revisions"]["fn"], 2)
+
+    @patch("scripts.projects.subprocess.run")
+    def test_pagination_and_query_scope(self, read):
+        def page(more):
+            from subprocess import CompletedProcess
+            result = {"nodes": [card()], "pageInfo": {"hasNextPage": more, "endCursor": "next"}}
+            data = {"data": {"owner": {"projectV2": {"items": result}}}}
+            return CompletedProcess([], 0, stdout=json.dumps(data))
+        for project, kind in [(self.first, "user"), (self.second, "organization")]:
+            read.side_effect = [page(True), page(False)]
+            self.assertEqual(len(list(items(project["board"]))), 2)
+            args = read.call_args.args[0]
+            self.assertIn("after=next", args)
+            self.assertIn("owner: " + kind + "(", " ".join(args))
+            self.assertNotIn("title", " ".join(args))
+            self.assertNotIn("body", " ".join(args))
+        read.side_effect = [page(True), page(True)]
+        with self.assertRaisesRegex(RuntimeError, "cursor"):
+            list(items(self.first["board"]))

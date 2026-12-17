@@ -1,6 +1,6 @@
 # Development Roadmap
 
-アプリ開発の成果物と進捗を表示する静的な依存関係図です。公開するのは、あらかじめ定義した成果物名・タスク名・依存関係と各ステータスの件数、タスクの更新順と集計が変わった時刻です。
+アプリ開発の成果物と進捗を表示する静的な依存関係図です。公開するのは、あらかじめ定義した成果物名・タスク名・依存関係と各ステータスの件数、タスクの更新順と集計時刻です。
 
 [ロードマップ](https://uchimura00.github.io/development-roadmap/) · [進捗を非表示にする](https://uchimura00.github.io/development-roadmap/?project=general) · [更新履歴](https://github.com/uchimura00/development-roadmap/actions/workflows/pages.yml)
 
@@ -22,7 +22,7 @@
 
 1. カンバンのカードで「工程」「成果物」「タスク」を選び、Status を変更する。下書きでも集計できる。
 2. カンバンに合わせて未着手は緑、着手可は青、進行中は黄、レビュー中は紫、完了はオレンジで示す。各状態には記号と文字も添える。工程ごとのバーは完了率を示す。タスクを選ぶと参照元と後続の作業を確認できる。関連カードへのリンクでカンバンを絞り込める。
-3. 連携元でのIssue・PRの操作時と毎時13分・43分に集計する。件数や更新順が変わると自動で Pages に反映される。開いたページは5分ごとに最新の集計を取得する。
+3. 連携元のIssue・PRの対象イベントでカンバンが同期されると、公開側で集計を開始する。カンバンだけを編集した場合は [Update roadmap](https://github.com/uchimura00/development-roadmap/actions/workflows/pages.yml) の「Run workflow」で main を実行する。定期実行は行わない。開いたページは5分ごとに公開済みの集計を再取得する。この再取得でActionsは起動しない。
 
 「タスク」を設定したアーカイブ外のカードが集計対象。工程の区分は public/generic.json のタスク定義に従う。複数のカードがあれば、全件完了で完了、それ以外は進行中、レビュー中、着手可、未着手、状態未設定の順に表示する。未登録の枠は進捗率に含めない。図の線は参照関係の代表例で、着手を自動制限しない。
 
@@ -36,7 +36,11 @@
 
 ステータスの色は GitHub Projects の Status に合わせて public/style.css に定義している。カンバンの色を変更した場合は同じ色に更新する。
 
-公開用データの検証とローカル表示は以下の手順で実行する。
+Update roadmap は main での手動実行、連携元からの workflow_dispatch、公開ファイル・集計処理・テストの変更で動作する。ビルド時に GitHub Projects を直接読み取り、全プロジェクトの集計を検証してから Pages に公開する。進捗のコミットは作成しない。
+
+Actions Secret の `PROJECT_READ_TOKEN` は集計ステップだけで使用する。対象の Project と紐づく非公開 Issue を読み取れる権限が必要。Issue 本文・タイトル・担当者は取得しない。読み取れない項目、集計が空、タスク名の不一致などがあると公開を中止し、前回の表示を維持する。
+
+テストはオフラインで実行できる。実データの取得には、対象を読み取れる GitHub CLI のログインが必要。
 
 ```sh
 python3 -m unittest discover -s tests
@@ -45,22 +49,19 @@ python3 scripts/export.py
 python3 -m http.server --bind 127.0.0.1 --directory public 8276
 ```
 
-連携元が設定ごとの集計ファイルにタスクと状態別の件数、更新順、集計時刻だけを書き込む。公開側で Projects の権限は不要。Update roadmap はこの集計を再公開する。集計が空の場合や public/generic.json にないタスクを含む場合は公開を中止する。
-
 ## プロジェクトを追加する
 
-1. 連携先のGitHub Projectsに単一選択の「タスク」を設け、各選択肢を `public/generic.json` のタスク名に合わせる。選択肢のIDと図のノードIDを連携元で対応付ける。Issue名が変わっても同じノードに集計できる。
-2. 連携元の集計先に `scripts/snapshot-example.json` など固有のファイルを割り当て、既存ファイルと同じ形式で最初の集計を保存する。countsにはノードIDごとの状態別件数、revisionsには相対的な更新順、updatedにはタイムゾーン付きの日時だけを入れる。
-3. `public/projects.json` の配列に次のような設定を追加する。ID、board、ファイル名はそれぞれ重複不可。general は進捗非表示用に予約している。公開してよいプロジェクト名、URL、集計だけを使う。
+1. GitHub Projects に単一選択の「タスク」を作り、選択肢を `public/generic.json` のタスク名に合わせる。Status は Backlog、Ready、In progress、In review、Done を使用する。
+2. 公開してよいプロジェクト名とURLを `public/projects.json` に登録する。id、board、progress はそれぞれ一意にする。general は進捗非表示用。初期登録時の更新を警告から除外する場合だけ、baseline にタイムゾーン付きの集計開始日時を設定する。
 
 ```json
 {
   "id": "example",
   "name": "サンプル",
   "board": "https://github.com/users/example/projects/1",
-  "snapshot": "snapshot-example.json",
   "progress": "progress-example.json"
 }
 ```
 
-4. `python3 scripts/export.py` で全設定を検証し、進捗の選択で対象の集計に切り替わることを確認する。以後は連携元からこのプロジェクト固有の集計ファイルだけを更新する。
+3. 読み取り権限を確認し、`python3 scripts/export.py` で全設定と件数を検証する。
+4. イベント連携する場合はカンバン同期後に `gh workflow run pages.yml --repo uchimura00/development-roadmap --ref main` を実行する。呼び出し元にこのワークフローの起動権限が必要。通知にカード情報を載せる必要はない。

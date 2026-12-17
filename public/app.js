@@ -336,7 +336,7 @@ async function refresh(){
   }
   if(request!==requestId)return;
   const time=new Date(progress.updated);
-  renderProgress(progress,"進捗の最終変更 "+time.toLocaleString("ja-JP",{timeZone:"Asia/Tokyo",dateStyle:"medium",timeStyle:"short"})+" JST");
+  renderProgress(progress,"進捗の取得日時 "+time.toLocaleString("ja-JP",{timeZone:"Asia/Tokyo",dateStyle:"medium",timeStyle:"short"})+" JST");
 }
 
 function changeProject(){

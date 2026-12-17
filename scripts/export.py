@@ -4,9 +4,15 @@ import json
 from pathlib import Path
 import re
 
+if __package__:
+    from .projects import BOARD, aggregate, items
+else:
+    from projects import BOARD, aggregate, items
+
 HERE = Path(__file__).resolve().parent
 PUBLIC = HERE.parent / "public"
-STAGES = {n["id"] for n in json.loads((PUBLIC / "generic.json").read_text())["nodes"]}
+TASKS = {n["name"]: n["id"] for n in json.loads((PUBLIC / "generic.json").read_text())["nodes"]}
+STAGES = set(TASKS.values())
 STATUSES = {"Backlog", "Ready", "In progress", "In review", "Done", "Unknown"}
 SLUG = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 
@@ -33,44 +39,45 @@ def validate(data):
     return data
 
 
-def project_files(projects, scripts, public):
-    if not isinstance(projects, list):
+def project_files(projects, public):
+    if not isinstance(projects, list) or not projects:
         raise ValueError("Expected a list of projects")
-    patterns = {
-        "id": SLUG,
-        "board": r"https://github\.com/(?:users|orgs)/[A-Za-z0-9-]+/projects/[1-9][0-9]*/?",
-        "snapshot": rf"snapshot(?:-{SLUG})?\.json",
-        "progress": rf"progress(?:-{SLUG})?\.json",
-    }
+    patterns = {"id": SLUG, "board": BOARD, "progress": rf"progress(?:-{SLUG})?\.json"}
     seen = {("id", "general")}
     for project in projects:
-        if not isinstance(project, dict) or set(project) != set(patterns) | {"name"}:
+        if not isinstance(project, dict) or set(project) - (set(patterns) | {"name", "baseline"}):
             raise ValueError("Invalid project configuration")
-        if not isinstance(project["name"], str) or not project["name"].strip():
+        if not isinstance(project.get("name"), str) or not project["name"].strip():
             raise ValueError("Missing project name")
         for key, pattern in patterns.items():
-            value = project[key]
+            value = project.get(key)
             if not isinstance(value, str) or not re.fullmatch(pattern, value):
                 raise ValueError(f"Invalid project {key}")
-            if (key, value) in seen:
+            entry = (key, value.rstrip("/"))
+            if entry in seen:
                 raise ValueError(f"Duplicate project {key}")
-            seen.add((key, value))
-        source = scripts / project["snapshot"]
+            seen.add(entry)
+        baseline = None
+        if "baseline" in project:
+            baseline = datetime.fromisoformat(project["baseline"])
+            if baseline.tzinfo is None:
+                raise ValueError("Missing baseline timezone")
         target = public / project["progress"]
-        if source.is_symlink() or target.is_symlink():
+        if target.is_symlink():
             raise ValueError("Project files may not be symbolic links")
-        yield source, target
+        yield project["board"], baseline, target
 
 
-def export(scripts=HERE, public=PUBLIC):
+def export(public=PUBLIC):
     projects = json.loads((public / "projects.json").read_text())
-    # Check the entire set first so one broken project cannot leave mixed versions.
-    snapshots = {target: validate(json.loads(source.read_text()))
-                 for source, target in project_files(projects, scripts, public)}
+    targets = list(project_files(projects, public))
+    # Fail before writing any files if one board is unavailable.
+    snapshots = {path: validate(aggregate(items(board), TASKS, STATUSES, baseline))
+                 for board, baseline, path in targets}
     for target, snapshot in snapshots.items():
         target.write_text(json.dumps(snapshot, indent=2, sort_keys=True) + "\n")
         count = sum(sum(group.values()) for group in snapshot["counts"].values())
-        print(f"{target.name}: {count} tasks")
+        print(f"{target.name}: {count} cards")
 
 
 if __name__ == "__main__":

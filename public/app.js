@@ -1,7 +1,23 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const svg = $("links");
-const board = "https://github.com/users/uchimura00/projects/5";
+const project = new URLSearchParams(location.search).get("project");
+const profile = roadmaps.find(r=>r.id===project) || roadmaps[0];
+const tracked = Boolean(profile.progress);
+function configureView(){
+  document.title="開発ロードマップ | "+profile.name;
+  for(const entry of roadmaps){
+    const link=add($("profiles"),"a","",entry.name);
+    link.href=entry===roadmaps[0]?"./":"?project="+encodeURIComponent(entry.id);
+    if(entry===profile)link.setAttribute("aria-current","page");
+  }
+  if(profile.board){
+    $("board").href=profile.board;
+    $("board").hidden=false;
+  }
+  for(const id of ["now","legend","syncInfo"])$(id).hidden=!tracked;
+  if(!tracked)$("updated").textContent="成果物ごとに、作業の内容と参照する情報を確認できます。必要な項目を選んで使ってください。";
+}
 const palette = {
   Done:["done","✓","完了"],"In progress":["doing","●","進行中"],
   "In review":["review","◈","レビュー中"],Ready:["ready","◇","着手可"],
@@ -18,6 +34,7 @@ function add(parent,tag,cls,txt){
   return e;
 }
 function badge(parent,status,suffix=""){
+  if(!tracked)return;
   const [cls,icon,label]=palette[status];
   return add(parent,"span","badge "+cls,icon+" "+label+suffix);
 }
@@ -47,8 +64,11 @@ function statusLine(parent,n,compact=false){
 }
 function counters(){
   const all=aggregate(nodes.values()),count=sum(Object.values(all));
-  $("ratio").textContent="完了 "+(all.Done||0)+" / "+count+" 件";
-  add($("ratio"),"strong","",Math.round(100*(all.Done||0)/Math.max(1,count))+"%");
+  if(tracked){
+    $("ratio").textContent="完了 "+(all.Done||0)+" / "+count+" 件";
+    add($("ratio"),"strong","",Math.round(100*(all.Done||0)/Math.max(1,count))+"%");
+  }
+  else $("ratio").textContent=groups.length+" 成果物　"+nodes.size+" タスク";
   $("legend").replaceChildren();
   for(const s of Object.keys(palette))if(all[s])badge($("legend"),s," "+all[s]);
   if([...nodes.values()].some(n=>!n.total))badge($("legend"),"empty");
@@ -61,8 +81,9 @@ function counters(){
       switchMode("list");
       $("list-"+i).scrollIntoView({block:"start"});
     };
-    add(line,"span","minor",total?(totals.Done||0)+"/"+total:"—");
+    add(line,"span","minor",tracked?(total?(totals.Done||0)+"/"+total:"—"):group.length+"件");
     const track=add(block,"span","track","");
+    track.hidden=!tracked;
     if(totals.Done){
       const seg=add(track,"span","done","");
       seg.style.width=100*totals.Done/total+"%";
@@ -155,9 +176,11 @@ function details(){
   warning(numbers,n);
   add(area,"p","",n.out);
   checks(area,n);
-  const anchor=add(area,"a","","関連カードをカンバンで開く ↗");
-  anchor.href=board+"?filterQuery="+encodeURIComponent('タスク:"'+n.name+'"');
-  anchor.target="_blank";anchor.rel="noopener";
+  if(profile.board){
+    const anchor=add(area,"a","","関連カードをカンバンで開く ↗");
+    anchor.href=profile.board+"?filterQuery="+encodeURIComponent('タスク:"'+n.name+'"');
+    anchor.target="_blank";anchor.rel="noopener";
+  }
   if(mode==="focus"){
     const focus=$("relations");
     focus.replaceChildren();
@@ -246,14 +269,16 @@ function reveal(id){
   draw();
 }
 function renderTask(row,n){
-  const b=add(row,"button","node "+palette[n.status][0],"");
+  const b=add(row,"button","node "+(tracked?palette[n.status][0]:"general"),"");
   b.dataset.key=n.id;
   b.id="node-"+n.id;
   add(b,"span","phase-label",phases[n.p]);
   add(b,"span","name",n.name);
-  const status=add(b,"span","status","");
-  badge(status,n.status,n.total>1?" "+(n.counts.Done||0)+"/"+n.total:"");
-  warning(status,n);
+  if(tracked){
+    const status=add(b,"span","status","");
+    badge(status,n.status,n.total>1?" "+(n.counts.Done||0)+"/"+n.total:"");
+    warning(status,n);
+  }
   if(n.checks.some(c=>c.newer))b.classList.add("recheck");
   add(b,"span","connections","参照元 "+Object.keys(n.refs).length+"　利用先 "+n.uses.length);
   b.onclick=()=>inspect(n.id);
@@ -273,6 +298,10 @@ function renderBandTitle(band,g){
   const label=add(toggle,"span","groupName",g.name);
   const names=[...new Set(tasks.map(t=>t.p))].sort((a,b)=>a-b).map(p=>phases[p]);
   add(label,"span","minor",names.join(" ・ "));
+  if(!tracked){
+    add(toggle,"span","groupProgress",tasks.length+" タスク");
+    return;
+  }
   const progress=add(toggle,"span","groupProgress","完了 "+(totals.Done||0)+" / "+total);
   const bar=add(progress,"span","track","");
   if(totals.Done)add(bar,"span","done","").style.width=100*totals.Done/total+"%";
@@ -400,7 +429,7 @@ async function loadData(){
    if(!r.ok)throw Error("Load error");
    return r.json();
  };
- const [model,progress]=await Promise.all([get("map.json?v=5"),get("progress.json")]);
+ const [model,progress]=await Promise.all([get(profile.map),tracked?get(profile.progress):{counts:{}}]);
  phases=model.phases;groups=model.groups;
  nodes=new Map(model.nodes.map(n=>[n.id,n]));
  byTask=indexGroups(groups,nodes);
@@ -412,21 +441,23 @@ async function loadData(){
    n.uses=model.nodes.filter(t=>Object.hasOwn(t.refs,n.id)).map(t=>t.id);
  }
  for(const n of nodes.values())n.checks=reviewReasons(n,nodes);
- const time=new Date(progress.updated);
  $("updated").classList.remove("error");
- $("updated").textContent="進捗の最終変更 "+time.toLocaleString("ja-JP",{timeZone:"Asia/Tokyo",dateStyle:"medium",timeStyle:"short"})+" JST";
+ if(tracked){
+   const time=new Date(progress.updated);
+   $("updated").textContent="進捗の最終変更 "+time.toLocaleString("ja-JP",{timeZone:"Asia/Tokyo",dateStyle:"medium",timeStyle:"short"})+" JST";
+ }
  if(!nodes.has(selected)){
-   selected=model.nodes.find(n=>n.status==="In progress"&&n.id==="choice")?.id||model.nodes.find(n=>n.status==="In progress")?.id||model.nodes[0].id;
+   selected=model.nodes.find(n=>n.status==="In progress")?.id||model.nodes[0].id;
    opened.add(byTask.get(selected).id);
  }
  const key=document.activeElement?.dataset.key,control=document.activeElement?.id;
- counters();workList();renderBands();details();draw();highlight();
+ counters();if(tracked)workList();renderBands();details();draw();highlight();
  if(control?.startsWith("toggle-"))$(control)?.focus({preventScroll:true});
  if(key)$(labels[mode]).querySelector('[data-key="'+key+'"]')?.focus({preventScroll:true});
 }
 function refresh(){
  loadData().catch(()=>{
-   $("updated").textContent="最新の進捗を取得できません。GitHub Projects で確認してください。";
+   $("updated").textContent=tracked?"最新の進捗を取得できません。GitHub Projects で確認してください。":"ロードマップを取得できませんでした。";
    $("updated").classList.add("error");
  });
 }
@@ -440,5 +471,6 @@ $("close").onclick=()=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mobile())$("close").click()});
 for(const kind of Object.keys(kinds))relationLabel($("guide"),kind);
 new ResizeObserver(draw).observe($("bands"));
+configureView();
 refresh();
-setInterval(refresh,5*60*1000);
+if(tracked)setInterval(refresh,5*60*1000);

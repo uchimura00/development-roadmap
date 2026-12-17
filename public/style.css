@@ -45,7 +45,7 @@ button:focus-visible,a:focus-visible,.node:focus-visible{outline:2px solid var(-
 .band:nth-child(even){--tint:#1e1e1e}
 .phase{background:var(--tint);color:var(--phase);padding:10px;border-radius:9px}
 .phase:hover{outline:1px solid var(--accent)}
-.phase .minor{color:inherit;font-size:12px}
+.phase .minor{color:inherit;font-size:12px;white-space:nowrap}
 .reading{color:var(--muted);font-size:13px;margin-top:12px}
 .reading strong{color:white;font-weight:600}
 .diagramTools{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-bottom:16px;border-top:1px solid var(--rule);padding-top:14px}
@@ -170,3 +170,16 @@ footer{padding:22px 0 34px}
 .columns{grid-template-columns:1fr;gap:0}
 }
 @media(max-width:385px){#phases{grid-template-columns:repeat(2,minmax(0,1fr))}.row{column-gap:14px}.node .name{font-size:12px}}
+
+[hidden]{display:none!important}
+header .bar{flex-wrap:wrap;padding:10px 0}
+#profiles{display:flex;align-items:center;gap:3px;margin-left:auto;padding:3px;border-radius:10px;border:1px solid var(--rule)}
+#profiles a{padding:5px 14px;font-size:14px;color:var(--muted);border-radius:7px;font-weight:600}
+#profiles a[aria-current]{background:var(--tint);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+#board{margin-left:12px}
+.node.general{--tone:#777}
+.node.general.related,.node.general:hover{border-color:var(--accent)}
+@media(max-width:710px){
+#profiles a{padding:4px 9px;font-size:12px}
+#board{margin-left:auto}
+}

@@ -12,6 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -19,7 +20,10 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests
+      - run: node --test tests/*.test.js
       - name: Export progress counts
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_READ_TOKEN }}
         run: python3 scripts/export.py
       - uses: actions/upload-pages-artifact@v5
         with:

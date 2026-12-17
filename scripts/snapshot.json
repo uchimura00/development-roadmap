@@ -3,6 +3,9 @@
     "accept": {
       "In review": 1
     },
+    "api": {
+      "Backlog": 1
+    },
     "arch": {
       "In progress": 1
     },
@@ -40,6 +43,9 @@
       "Done": 1
     },
     "plan": {
+      "Backlog": 1
+    },
+    "poc": {
       "Backlog": 1
     },
     "quality": {
@@ -82,7 +88,7 @@
   "revisions": {
     "accept": 0,
     "adapter": 0,
-    "api": 0,
+    "api": 7,
     "arch": 0,
     "auth": 0,
     "cases": 0,
@@ -107,7 +113,7 @@
     "ops": 0,
     "plan": 4,
     "planTest": 0,
-    "poc": 0,
+    "poc": 6,
     "proc": 0,
     "quality": 0,
     "raw": 1,
@@ -127,5 +133,5 @@
     "view": 0,
     "wire": 0
   },
-  "updated": "2026-12-17T10:38:53+00:00"
+  "updated": "2026-12-17T10:39:00+00:00"
 }

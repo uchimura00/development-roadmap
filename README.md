@@ -64,4 +64,38 @@ python3 -m http.server --bind 127.0.0.1 --directory public 8276
 ```
 
 3. 読み取り権限を確認し、`python3 scripts/export.py` で全設定と件数を検証する。
-4. イベント連携する場合はカンバン同期後に `gh workflow run pages.yml --repo uchimura00/development-roadmap --ref main` を実行する。呼び出し元にこのワークフローの起動権限が必要。通知にカード情報を載せる必要はない。
+4. Issue・PRも同期する場合、連携元の設定と呼び出しを次の手順で追加する。
+
+## カンバンの自動更新を使う
+
+共通の同期処理は `automation/sync.py`、テストは `tests/test_sync.py`、実行手順は `.github/workflows/sync-project.yml` に置く。呼び出し元のリポジトリでジョブが実行される。Issue名、本文、カードのID、認証情報は公開データに含めない。
+
+連携元の main に置くファイルは以下の3つ。設定の書式は [テスト用の設定例](tests/test_sync.py) の `write_project` を参照する。
+
+- `.github/roadmap/project.json` にリポジトリ名、Project ID、フィールドとステータスのID、`stagesFile` に `stages.json` を指定する。
+- `.github/roadmap/stages.json` に成果物フィールドのID、各タスクの選択肢IDと工程名、成果物と工程の選択肢IDを設定する。
+- `.github/workflows/project.yml` から必要なイベントで共通ワークフローを呼ぶ。下記の `COMMIT_SHA` は確認済みの40桁のコミットSHAに置き換える。連携元の Actions Secret `PROJECT_SYNC_TOKEN` にはProject編集、Issue更新、PR読み取り、このリポジトリの Update roadmap 起動に必要な権限を設定する。
+
+```yaml
+name: Sync project
+on:
+  issues:
+    types: [opened, assigned, reopened, closed, edited]
+  pull_request_target:
+    branches: [main]
+    types: [opened, edited, reopened, ready_for_review, converted_to_draft, closed]
+  pull_request_review:
+    types: [submitted, dismissed]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sync:
+    uses: uchimura00/development-roadmap/.github/workflows/sync-project.yml@COMMIT_SHA
+    secrets:
+      PROJECT_SYNC_TOKEN: ${{ secrets.PROJECT_SYNC_TOKEN }}
+```
+
+同期処理は呼び出しで指定したコミットから、設定は連携元の main から取得する。PRで提案されたコードは実行しない。同期後に Update roadmap を起動し、各Projectを再集計する。Issue本文の編集時と手動実行時にはカンバンの状態を変えずに更新を依頼する。定期実行は行わない。
+
+共通処理を変更するときは `python3 -m unittest discover -s tests` を実行し、各連携元の `uses` のSHAを更新する。公開ページの表示だけを変更した場合、SHAの更新は不要。

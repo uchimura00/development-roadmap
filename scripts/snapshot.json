@@ -90,6 +90,9 @@
     "security": {
       "Ready": 1
     },
+    "share": {
+      "Backlog": 1
+    },
     "ship": {
       "In progress": 1
     },
@@ -134,7 +137,7 @@
     "poc": 0,
     "proc": 0,
     "quality": 0,
-    "ranging": 8,
+    "ranging": 9,
     "receipt": 6,
     "release": 0,
     "remote": 3,
@@ -143,7 +146,7 @@
     "screen": 0,
     "screens": 0,
     "security": 0,
-    "share": 0,
+    "share": 8,
     "ship": 0,
     "spec": 0,
     "state": 0,
@@ -152,5 +155,5 @@
     "value": 0,
     "wire": 0
   },
-  "updated": "2026-12-17T15:03:10+00:00"
+  "updated": "2026-12-17T15:03:14+00:00"
 }

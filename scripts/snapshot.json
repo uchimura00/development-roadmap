@@ -15,6 +15,9 @@
     "auth": {
       "Backlog": 1
     },
+    "cases": {
+      "Backlog": 1
+    },
     "choice": {
       "In progress": 1
     },
@@ -55,6 +58,9 @@
       "Backlog": 1
     },
     "module": {
+      "Backlog": 1
+    },
+    "monitor": {
       "Backlog": 1
     },
     "nav": {
@@ -124,7 +130,7 @@
     "api": 6,
     "arch": 0,
     "auth": 12,
-    "cases": 0,
+    "cases": 18,
     "choice": 0,
     "data": 0,
     "db": 7,
@@ -141,7 +147,7 @@
     "limits": 0,
     "logical": 8,
     "module": 11,
-    "monitor": 0,
+    "monitor": 17,
     "nav": 0,
     "ops": 5,
     "plan": 2,
@@ -166,5 +172,5 @@
     "view": 15,
     "wire": 0
   },
-  "updated": "2026-12-17T10:39:35+00:00"
+  "updated": "2026-12-17T10:39:37+00:00"
 }

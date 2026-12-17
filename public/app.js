@@ -101,9 +101,10 @@ function relationLabel(parent,kind){
   if(kind==="decision")element("path",{d:"M0,6 L5,1 L10,6 L5,11 Z"},icon);
   tag.append(kinds[kind]);
 }
-function reference(parent,n,reason){
+function reference(parent,n,reason,kind){
   const b=add(parent,"button","ref","");
   const head=add(b,"span","refhead","");
+  if(kind)relationLabel(head,kind);
   add(head,"strong","",n.name);
   badge(head,n.status);
   add(b,"small","",reason);
@@ -116,6 +117,10 @@ function relationships(parent,n,reverse=false){
   add(side,"h3","",text+"　"+keys.length);
   if(!keys.length)add(side,"p","minor",reverse?"最終成果物です。":"利用者や関係者への聞き取りから始めます。");
   for(const [kind,items] of relationshipGroups(n,nodes,reverse)){
+    if(mode!=="focus"){
+      for(const item of items)reference(side,item.node,item.reason,kind);
+      continue;
+    }
     const group=add(side,"div","refgroup "+kind,"");
     const title=add(group,"h4","","");
     relationLabel(title,kind);

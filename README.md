@@ -38,7 +38,7 @@
 
 Update roadmap は main での手動実行、連携元からの workflow_dispatch、公開ファイル・集計処理・テストの変更で動作する。ビルド時に GitHub Projects を直接読み取り、全プロジェクトの集計を検証してから Pages に公開する。進捗のコミットは作成しない。
 
-Actions Secret の `PROJECT_READ_TOKEN` は集計ステップだけで使用する。対象の Project と紐づく非公開 Issue を読み取れる権限が必要。Issue 本文・タイトル・担当者は取得しない。読み取れない項目、集計が空、タスク名の不一致などがあると公開を中止し、前回の表示を維持する。
+Actions Secret の `PROJECT_READ_TOKEN` は集計ステップだけで使用する。対象の Project と紐づく非公開 Issue を読み取れる権限が必要。個人所有の Project と非公開 Issue を組み合わせる場合は専用の期限付きトークン（classic）の `read:project` と `repo` を使用する。[repo は書き込みも可能](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps)なので、トークンの値はログやリポジトリに残さず、ワークフローと集計コードの変更を確認する。Issue 本文・タイトル・担当者は取得しない。読み取れない項目、集計が空、タスク名の不一致などがあると公開を中止し、前回の表示を維持する。
 
 テストはオフラインで実行できる。実データの取得には、対象を読み取れる GitHub CLI のログインが必要。
 

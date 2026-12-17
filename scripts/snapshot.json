@@ -30,6 +30,9 @@
     "defects": {
       "Backlog": 1
     },
+    "dev": {
+      "Backlog": 1
+    },
     "erd": {
       "Ready": 1
     },
@@ -141,7 +144,7 @@
     "data": 0,
     "db": 7,
     "defects": 19,
-    "dev": 0,
+    "dev": 19,
     "erd": 0,
     "existing": 3,
     "external": 0,
@@ -178,5 +181,5 @@
     "view": 15,
     "wire": 0
   },
-  "updated": "2026-12-17T10:39:46+00:00"
+  "updated": "2026-12-17T10:39:49+00:00"
 }

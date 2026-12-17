@@ -42,6 +42,9 @@
     "nav": {
       "Done": 1
     },
+    "ops": {
+      "Backlog": 1
+    },
     "plan": {
       "Backlog": 1
     },
@@ -88,7 +91,7 @@
   "revisions": {
     "accept": 0,
     "adapter": 0,
-    "api": 7,
+    "api": 8,
     "arch": 0,
     "auth": 0,
     "cases": 0,
@@ -110,7 +113,7 @@
     "module": 0,
     "monitor": 0,
     "nav": 0,
-    "ops": 0,
+    "ops": 7,
     "plan": 4,
     "planTest": 0,
     "poc": 6,
@@ -133,5 +136,5 @@
     "view": 0,
     "wire": 0
   },
-  "updated": "2026-12-17T10:39:00+00:00"
+  "updated": "2026-12-17T10:39:02+00:00"
 }

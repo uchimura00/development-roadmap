@@ -251,9 +251,8 @@ async function loadData(){
    n.uses=model.nodes.filter(t=>Object.hasOwn(t.refs,n.id)).map(t=>t.id);
  }
  const time=new Date(progress.updated);
- const stale=Date.now()-time.getTime()>2*3600000;
- $("updated").classList.toggle("error",stale);
- $("updated").textContent="取得 "+time.toLocaleString("ja-JP",{timeZone:"Asia/Tokyo",dateStyle:"medium",timeStyle:"short"})+" JST"+(stale?"　更新遅延":"");
+ $("updated").classList.remove("error");
+ $("updated").textContent="進捗の最終変更 "+time.toLocaleString("ja-JP",{timeZone:"Asia/Tokyo",dateStyle:"medium",timeStyle:"short"})+" JST";
  if(!selected)selected=model.nodes.find(n=>n.status==="In progress"&&n.id==="choice")?.id||model.nodes.find(n=>n.status==="In progress")?.id||"screens";
  counters();details();draw();
 }

@@ -50,7 +50,8 @@ function counters(){
   $("ratio").textContent="完了 "+(all.Done||0)+" / "+count+" 件";
   add($("ratio"),"strong","",Math.round(100*(all.Done||0)/Math.max(1,count))+"%");
   $("legend").replaceChildren();
-  for(const s of Object.keys(palette))if(s!=="Unknown"||all[s])badge($("legend"),s,s==="empty"?"":" "+(all[s]||0));
+  for(const s of Object.keys(palette))if(all[s])badge($("legend"),s," "+all[s]);
+  if([...nodes.values()].some(n=>!n.total))badge($("legend"),"empty");
   $("phases").replaceChildren(); $("table").replaceChildren();
   phases.forEach((p,i)=>{
     const group=[...nodes.values()].filter(n=>n.p===i);
@@ -62,9 +63,9 @@ function counters(){
     };
     add(line,"span","minor",total?(totals.Done||0)+"/"+total:"—");
     const track=add(block,"span","track","");
-    for(const [s,[cls]] of Object.entries(palette))if(totals[s]){
-      const seg=add(track,"span",cls,"");
-      seg.style.width=100*totals[s]/total+"%";
+    if(totals.Done){
+      const seg=add(track,"span","done","");
+      seg.style.width=100*totals.Done/total+"%";
     }
     const head=add($("table"),"h3","p"+i,step(i)+"　"+p);
     head.id="list-"+i;
@@ -75,13 +76,19 @@ function workList(){
   const work=$("work"), alerts=$("alerts");
   work.replaceChildren(); alerts.replaceChildren();
   const active=[...nodes.values()].filter(t=>t.counts["In progress"]);
-  for(const t of active)statusLine(work,t,true);
+  $("now").querySelector("h2").textContent="進行中　"+active.length+" 件";
+  for(const t of active.slice(0,3))statusLine(work,t,true);
+  if(active.length>3){
+    const extra=add(work,"details","","");
+    add(extra,"summary","","ほか "+(active.length-3)+" 件を表示");
+    for(const t of active.slice(3))statusLine(extra,t,true);
+  }
   if(!active.length)add(work,"p","minor","進行中のカードはありません");
   const check=[...nodes.values()].filter(t=>t.checks.length);
   if(check.length){
     const panel=add(alerts,"details","","");
     const newer=check.filter(t=>t.checks[0].newer);
-    add(panel,"summary","", "要再確認 "+newer.length+" 件　前提未完了 "+(check.length-newer.length)+" 件");
+    add(panel,"summary","", [newer.length&&"要再確認 "+newer.length+" 件",check.length>newer.length&&"前提未完了 "+(check.length-newer.length)+" 件"].filter(Boolean).join("　"));
     panel.open=newer.length>0;
     for(const n of check)statusLine(panel,n,true);
   }
@@ -239,12 +246,12 @@ function connector(a,b,rects,limits){
   }else{
     const gap=v.top-u.bottom;
     if(gap<0)return;
-    if(gap>75){
+    if(v.row>u.row+1){
       const route=longRoutes[a+"-"+b];
       if(!route||matchMedia("(max-width:710px)").matches)return;
       const lane=limits[route];
-      const start = a==="planTest"?15:10;
-      const end = a==="accept"?6:a==="limits"?11:16;
+      const start = a==="planTest"?32:24;
+      const end = a==="accept"?16:a==="limits"?26:34;
       path="M"+u.x+" "+u.bottom+" v"+start+" H"+lane+" V"+(v.top-end)+" H"+v.x+" V"+v.top;
     }else{
       const level = u.x>v.x ? 0.29 : 0.71;
@@ -268,13 +275,16 @@ function draw(){
     const left=r.left-bounds.left,top=r.top-bounds.top;
     rects.set(id,{left,top,x:left+r.width/2,y:top+r.height/2,right:left+r.width,bottom:top+r.height});
   }
+  // Compare actual rows so larger gaps between phases don't hide adjacent links.
+  const tops=[...new Set([...rects.values()].map(r=>Math.round(r.top)))].sort((a,b)=>a-b);
+  for(const r of rects.values())r.row=tops.indexOf(Math.round(r.top));
   svg.replaceChildren();
   const defs=element("defs",{},svg);
   for(const [id,d] of [["arrow","M0,0 L7,4 L0,8 Z"],["diamond","M0,4 L4,0 L8,4 L4,8 Z"]]){
     const marker=element("marker",{id,markerWidth:9,markerHeight:9,refX:7,refY:4,orient:"auto-start-reverse",markerUnits:"userSpaceOnUse"},defs);
-    element("path",{d,fill:"#a6b8d0"},marker);
+    element("path",{d,fill:"#9aa4b0"},marker);
   }
-  const limits={left:rects.get("raw").left-10,right:bounds.width-6};
+  const limits={left:rects.get("raw").left-12,right:bounds.width-8};
   for(const [a,b] of arrows)connector(a,b,rects,limits);
   highlight();
 }

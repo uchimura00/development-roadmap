@@ -54,6 +54,9 @@
     "plan": {
       "Backlog": 1
     },
+    "planTest": {
+      "Backlog": 1
+    },
     "poc": {
       "Backlog": 1
     },
@@ -121,7 +124,7 @@
     "nav": 0,
     "ops": 5,
     "plan": 2,
-    "planTest": 0,
+    "planTest": 7,
     "poc": 4,
     "proc": 0,
     "quality": 0,
@@ -142,5 +145,5 @@
     "view": 0,
     "wire": 0
   },
-  "updated": "2026-12-17T10:39:10+00:00"
+  "updated": "2026-12-17T10:39:15+00:00"
 }

@@ -63,6 +63,12 @@
     "quality": {
       "Done": 1
     },
+    "ranging": {
+      "Backlog": 1
+    },
+    "receipt": {
+      "Backlog": 1
+    },
     "release": {
       "Backlog": 1
     },
@@ -124,12 +130,12 @@
     "local": 2,
     "logical": 0,
     "nav": 0,
-    "notify": 6,
+    "notify": 7,
     "poc": 0,
     "proc": 0,
     "quality": 0,
-    "ranging": 0,
-    "receipt": 0,
+    "ranging": 8,
+    "receipt": 6,
     "release": 0,
     "remote": 3,
     "roles": 0,
@@ -146,5 +152,5 @@
     "value": 0,
     "wire": 0
   },
-  "updated": "2026-12-17T15:03:05+00:00"
+  "updated": "2026-12-17T15:03:10+00:00"
 }

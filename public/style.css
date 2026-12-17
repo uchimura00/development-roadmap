@@ -73,16 +73,16 @@ button:focus-visible,a:focus-visible,.node:focus-visible{outline:2px solid var(-
 .row{display:grid;gap:26px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .node{position:relative;z-index:2;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:12px 6px;min-height:82px;border:1px solid #505050;background:#151515;border-radius:9px;line-height:1.45}
 .node.empty{border-style:dashed;color:var(--muted)}
-.node.related{border-color:#82828d}
-.node.doing{border-color:color-mix(in srgb,var(--tone) 75%,var(--bg))}
-.node:hover{background:#292929;border-color:var(--accent)}
+.node{border-color:color-mix(in srgb,var(--tone) 75%,var(--bg))}
+.node.related,.node:hover{border-color:var(--tone)}
+.node:hover{background:#292929}
 .node[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:3px}
 .node .name{font-weight:600;font-size:clamp(13px,1.08vw,15px);overflow-wrap:anywhere;text-wrap:balance}
 .node .status{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:6px 8px}
 .node .badge{font-size:12px}
 .flag{color:var(--phase);font-size:11px;white-space:nowrap;border-radius:4px;background:#353535;padding:2px 5px}
 .flag.changed{background:var(--bg);color:#b8dbff;font-weight:700}
-.node.recheck{border-color:#b8dbff}
+.node.recheck{box-shadow:inset 0 0 0 1px var(--tone)}
 .note{margin-top:14px}
 .line{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:6px;padding:10px 0;width:100%;border-bottom:1px solid var(--rule);font-size:14px}
 .line:hover,.ref:hover,.line[aria-pressed=true]{color:var(--accent)}.line:last-child{border-bottom:0}

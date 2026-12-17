@@ -51,6 +51,9 @@
     "nav": {
       "Done": 1
     },
+    "notify": {
+      "Backlog": 1
+    },
     "poc": {
       "Backlog": 1
     },
@@ -121,7 +124,7 @@
     "local": 2,
     "logical": 0,
     "nav": 0,
-    "notify": 0,
+    "notify": 6,
     "poc": 0,
     "proc": 0,
     "quality": 0,
@@ -143,5 +146,5 @@
     "value": 0,
     "wire": 0
   },
-  "updated": "2026-12-17T15:03:00+00:00"
+  "updated": "2026-12-17T15:03:05+00:00"
 }

@@ -16,7 +16,7 @@
       "Backlog": 1
     },
     "cases": {
-      "Backlog": 1
+      "In progress": 1
     },
     "choice": {
       "In progress": 1
@@ -37,7 +37,7 @@
       "Ready": 1
     },
     "existing": {
-      "Backlog": 1
+      "In progress": 1
     },
     "external": {
       "In progress": 1
@@ -79,7 +79,7 @@
       "Backlog": 1
     },
     "planTest": {
-      "Backlog": 1
+      "In progress": 1
     },
     "poc": {
       "Backlog": 1
@@ -100,7 +100,7 @@
       "Done": 1
     },
     "rules": {
-      "Backlog": 1
+      "In progress": 1
     },
     "screen": {
       "In review": 1
@@ -115,7 +115,7 @@
       "Backlog": 1
     },
     "ship": {
-      "Backlog": 1
+      "In progress": 1
     },
     "spec": {
       "In review": 1
@@ -141,51 +141,51 @@
   },
   "revisions": {
     "accept": 0,
-    "adapter": 13,
-    "api": 6,
+    "adapter": 0,
+    "api": 0,
     "arch": 0,
-    "auth": 12,
-    "cases": 18,
+    "auth": 0,
+    "cases": 0,
     "choice": 0,
     "data": 0,
-    "db": 7,
-    "defects": 19,
-    "dev": 19,
+    "db": 0,
+    "defects": 0,
+    "dev": 0,
     "erd": 0,
-    "existing": 3,
+    "existing": 0,
     "external": 0,
     "flow": 0,
     "fn": 0,
-    "goal": 10,
-    "handler": 14,
+    "goal": 0,
+    "handler": 0,
     "if": 0,
     "limits": 0,
-    "logical": 8,
-    "module": 11,
-    "monitor": 17,
+    "logical": 0,
+    "module": 0,
+    "monitor": 0,
     "nav": 0,
-    "ops": 5,
-    "plan": 2,
-    "planTest": 7,
-    "poc": 4,
-    "proc": 12,
+    "ops": 0,
+    "plan": 0,
+    "planTest": 0,
+    "poc": 0,
+    "proc": 0,
     "quality": 0,
-    "raw": 1,
-    "release": 20,
-    "roles": 10,
-    "rules": 2,
+    "raw": 0,
+    "release": 0,
+    "roles": 0,
+    "rules": 0,
     "screen": 0,
     "screens": 0,
     "security": 0,
-    "seq": 16,
-    "ship": 21,
+    "seq": 0,
+    "ship": 0,
     "spec": 0,
     "state": 0,
-    "test": 19,
+    "test": 0,
     "ui": 0,
-    "value": 9,
-    "view": 15,
+    "value": 0,
+    "view": 0,
     "wire": 0
   },
-  "updated": "2026-12-17T10:39:53+00:00"
+  "updated": "2026-12-17T10:44:16+00:00"
 }

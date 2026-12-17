@@ -93,6 +93,9 @@
     "raw": {
       "Backlog": 1
     },
+    "release": {
+      "Backlog": 1
+    },
     "roles": {
       "Done": 1
     },
@@ -109,6 +112,9 @@
       "Ready": 1
     },
     "seq": {
+      "Backlog": 1
+    },
+    "ship": {
       "Backlog": 1
     },
     "spec": {
@@ -165,14 +171,14 @@
     "proc": 12,
     "quality": 0,
     "raw": 1,
-    "release": 0,
+    "release": 20,
     "roles": 10,
     "rules": 2,
     "screen": 0,
     "screens": 0,
     "security": 0,
     "seq": 16,
-    "ship": 0,
+    "ship": 21,
     "spec": 0,
     "state": 0,
     "test": 19,
@@ -181,5 +187,5 @@
     "view": 15,
     "wire": 0
   },
-  "updated": "2026-12-17T10:39:49+00:00"
+  "updated": "2026-12-17T10:39:53+00:00"
 }

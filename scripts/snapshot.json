@@ -24,6 +24,9 @@
     "fn": {
       "Done": 1
     },
+    "goal": {
+      "Backlog": 1
+    },
     "if": {
       "Backlog": 1
     },
@@ -84,7 +87,7 @@
     "external": 0,
     "flow": 0,
     "fn": 0,
-    "goal": 0,
+    "goal": 3,
     "handler": 0,
     "if": 0,
     "limits": 0,
@@ -115,5 +118,5 @@
     "view": 0,
     "wire": 0
   },
-  "updated": "2026-12-17T10:38:44+00:00"
+  "updated": "2026-12-17T10:38:47+00:00"
 }

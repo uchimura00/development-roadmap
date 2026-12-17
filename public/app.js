@@ -8,7 +8,6 @@ const palette = {
   Backlog:["backlog","○","未着手"],Unknown:["unknown","?","状態未設定"],empty:["empty","–","未登録"]
 };
 let nodes, phases, selected, rows, arrows, mode = "graph";
-const kinds = {base:"前提",decision:"判断材料",conditional:"条件付き",mutual:"相互調整"};
 const labels = {graph:"visual", focus:"relations", list:"table"};
 const step = i => String(i+1).padStart(2,"0");
 function add(parent,tag,cls,txt){
@@ -102,15 +101,12 @@ function relationLabel(parent,kind){
   if(kind==="decision")element("path",{d:"M0,6 L5,1 L10,6 L5,11 Z"},icon);
   tag.append(kinds[kind]);
 }
-function reference(parent,source,target,reverse=false){
-  const n=reverse?target:source;
-  const kind=target.kinds[source.id]||"base";
-  const b=add(parent,"button","ref p"+n.p+" "+kind,"");
+function reference(parent,n,reason){
+  const b=add(parent,"button","ref","");
   const head=add(b,"span","refhead","");
-  relationLabel(head,kind);
   add(head,"strong","",n.name);
   badge(head,n.status);
-  add(b,"small","",target.refs[source.id]);
+  add(b,"small","",reason);
   b.onclick=()=>inspect(n.id,true);
 }
 function relationships(parent,n,reverse=false){
@@ -119,7 +115,13 @@ function relationships(parent,n,reverse=false){
   const text=reverse?"この成果物を使う先":"参照元と必要な情報";
   add(side,"h3","",text+"　"+keys.length);
   if(!keys.length)add(side,"p","minor",reverse?"最終成果物です。":"利用者や関係者への聞き取りから始めます。");
-  keys.forEach(id=>reverse?reference(side,n,nodes.get(id),true):reference(side,nodes.get(id),n));
+  for(const [kind,items] of relationshipGroups(n,nodes,reverse)){
+    const group=add(side,"div","refgroup "+kind,"");
+    const title=add(group,"h4","","");
+    relationLabel(title,kind);
+    add(title,"span","group-count",items.length+" 件");
+    for(const item of items)reference(group,item.node,item.reason);
+  }
 }
 function checks(area,n){
   if(!n.checks.length)return;

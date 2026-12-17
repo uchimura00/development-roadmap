@@ -1,0 +1,62 @@
+{
+  "counts": {
+    "accept": {
+      "In review": 1
+    },
+    "arch": {
+      "In progress": 1
+    },
+    "choice": {
+      "In progress": 1
+    },
+    "data": {
+      "Done": 1
+    },
+    "erd": {
+      "Ready": 1
+    },
+    "external": {
+      "In progress": 1
+    },
+    "flow": {
+      "Done": 1
+    },
+    "fn": {
+      "Done": 1
+    },
+    "if": {
+      "Backlog": 1
+    },
+    "limits": {
+      "Ready": 1
+    },
+    "nav": {
+      "Done": 1
+    },
+    "quality": {
+      "Done": 1
+    },
+    "screen": {
+      "In review": 1
+    },
+    "screens": {
+      "Done": 1
+    },
+    "security": {
+      "Ready": 1
+    },
+    "spec": {
+      "In review": 1
+    },
+    "state": {
+      "In review": 1
+    },
+    "ui": {
+      "Backlog": 1
+    },
+    "wire": {
+      "Done": 1
+    }
+  },
+  "updated": "2026-12-17T07:21:02+00:00"
+}

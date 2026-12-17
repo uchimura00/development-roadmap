@@ -36,6 +36,9 @@
     "quality": {
       "Done": 1
     },
+    "raw": {
+      "Backlog": 1
+    },
     "screen": {
       "In review": 1
     },
@@ -89,7 +92,7 @@
     "poc": 0,
     "proc": 0,
     "quality": 0,
-    "raw": 0,
+    "raw": 1,
     "release": 0,
     "roles": 0,
     "rules": 0,
@@ -106,5 +109,5 @@
     "view": 0,
     "wire": 0
   },
-  "updated": "2026-12-17T10:28:18+00:00"
+  "updated": "2026-12-17T10:38:28+00:00"
 }

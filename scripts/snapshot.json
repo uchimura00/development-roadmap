@@ -39,6 +39,9 @@
     "raw": {
       "Backlog": 1
     },
+    "roles": {
+      "Backlog": 1
+    },
     "screen": {
       "In review": 1
     },
@@ -55,6 +58,9 @@
       "In review": 1
     },
     "ui": {
+      "Backlog": 1
+    },
+    "value": {
       "Backlog": 1
     },
     "wire": {
@@ -94,7 +100,7 @@
     "quality": 0,
     "raw": 1,
     "release": 0,
-    "roles": 0,
+    "roles": 3,
     "rules": 0,
     "screen": 0,
     "screens": 0,
@@ -105,9 +111,9 @@
     "state": 0,
     "test": 0,
     "ui": 0,
-    "value": 0,
+    "value": 2,
     "view": 0,
     "wire": 0
   },
-  "updated": "2026-12-17T10:38:28+00:00"
+  "updated": "2026-12-17T10:38:44+00:00"
 }

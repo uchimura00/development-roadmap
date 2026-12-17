@@ -114,6 +114,9 @@
     "state": {
       "In review": 1
     },
+    "test": {
+      "Backlog": 1
+    },
     "ui": {
       "Backlog": 1
     },
@@ -169,11 +172,11 @@
     "ship": 0,
     "spec": 0,
     "state": 0,
-    "test": 0,
+    "test": 19,
     "ui": 0,
     "value": 9,
     "view": 15,
     "wire": 0
   },
-  "updated": "2026-12-17T10:39:43+00:00"
+  "updated": "2026-12-17T10:39:46+00:00"
 }

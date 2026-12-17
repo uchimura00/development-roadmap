@@ -3,6 +3,9 @@
     "accept": {
       "In review": 1
     },
+    "adapter": {
+      "Backlog": 1
+    },
     "api": {
       "Backlog": 1
     },
@@ -38,6 +41,9 @@
     },
     "goal": {
       "Done": 1
+    },
+    "handler": {
+      "Backlog": 1
     },
     "if": {
       "Backlog": 1
@@ -108,7 +114,7 @@
   },
   "revisions": {
     "accept": 0,
-    "adapter": 0,
+    "adapter": 13,
     "api": 6,
     "arch": 0,
     "auth": 12,
@@ -124,7 +130,7 @@
     "flow": 0,
     "fn": 0,
     "goal": 10,
-    "handler": 0,
+    "handler": 14,
     "if": 0,
     "limits": 0,
     "logical": 8,
@@ -154,5 +160,5 @@
     "view": 0,
     "wire": 0
   },
-  "updated": "2026-12-17T10:39:24+00:00"
+  "updated": "2026-12-17T10:39:26+00:00"
 }

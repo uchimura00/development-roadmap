@@ -93,12 +93,21 @@ function workList(){
     for(const n of check)statusLine(panel,n,true);
   }
 }
+function relationLabel(parent,kind){
+  const tag=add(parent,"span",(parent.id==="guide"?"":"tag ")+kind,"");
+  const icon=element("svg",{class:"relation-icon",viewBox:"0 0 32 12","aria-hidden":"true"},tag);
+  element("path",{class:"stem",d:"M2,6 H28"},icon);
+  element("path",{d:"M25,2 L32,6 L25,10 Z"},icon);
+  if(kind==="mutual")element("path",{d:"M7,2 L0,6 L7,10 Z"},icon);
+  if(kind==="decision")element("path",{d:"M0,6 L5,1 L10,6 L5,11 Z"},icon);
+  tag.append(kinds[kind]);
+}
 function reference(parent,source,target,reverse=false){
   const n=reverse?target:source;
   const kind=target.kinds[source.id]||"base";
-  const b=add(parent,"button","ref p"+n.p,"");
+  const b=add(parent,"button","ref p"+n.p+" "+kind,"");
   const head=add(b,"span","refhead","");
-  add(head,"span","tag "+kind,kinds[kind]);
+  relationLabel(head,kind);
   add(head,"strong","",n.name);
   badge(head,n.status);
   add(b,"small","",target.refs[source.id]);
@@ -235,6 +244,26 @@ function element(tag,props,parent){
 }
 // Keep long links outside the cards. The detail view also covers links omitted on small screens.
 const longRoutes = { "limits-quality":"right", "accept-spec":"right", "erd-logical":"left", "planTest-cases":"right" };
+// Leave space for distinct arrowheads where multiple inputs enter the same card.
+function inputPorts(rects,limits){
+  const inputs=new Map();
+  for(const [a,b] of arrows){
+    const u=rects.get(a),v=rects.get(b);
+    if(v.row<=u.row)continue;
+    const lane=longRoutes[a+"-"+b];
+    const remote=v.row>u.row+1;
+    if(remote&&(!lane||matchMedia("(max-width:710px)").matches))continue;
+    if(!inputs.has(b))inputs.set(b,[]);
+    inputs.get(b).push({id:a,x:remote?limits[lane]:u.x});
+  }
+  for(const [id,links] of inputs){
+    const r=rects.get(id);
+    links.sort((a,b)=>a.x-b.x);
+    const straight=links.findIndex(l=>Math.abs(l.x-r.x)<1);
+    const center=straight<0?(links.length-1)/2:straight;
+    r.ports=new Map(links.map((l,i)=>[l.id,r.x+(i-center)*18]));
+  }
+}
 function connector(a,b,rects,limits){
   const u=rects.get(a),v=rects.get(b);
   const kind=nodes.get(b).kinds[a]||"base";
@@ -245,23 +274,23 @@ function connector(a,b,rects,limits){
     path="M"+u.right+" "+u.y+" H"+v.left;
   }else{
     const gap=v.top-u.bottom;
-    if(gap<0)return;
+    const endX=v.ports?.get(a);
+    if(gap<0||endX===undefined)return;
     if(v.row>u.row+1){
       const route=longRoutes[a+"-"+b];
-      if(!route||matchMedia("(max-width:710px)").matches)return;
       const lane=limits[route];
       const start = a==="planTest"?32:24;
       const end = a==="accept"?16:a==="limits"?26:34;
-      path="M"+u.x+" "+u.bottom+" v"+start+" H"+lane+" V"+(v.top-end)+" H"+v.x+" V"+v.top;
+      path="M"+u.x+" "+u.bottom+" v"+start+" H"+lane+" V"+(v.top-end)+" H"+endX+" V"+v.top;
     }else{
       const level = u.x>v.x ? 0.29 : 0.71;
       const mid=u.bottom+gap*level;
-      path="M"+u.x+" "+u.bottom+" V"+mid+" H"+v.x+" V"+v.top;
+      path="M"+u.x+" "+u.bottom+" V"+mid+" H"+endX+" V"+v.top;
     }
   }
   const attrs={d:path,class:"connector "+kind,"data-source":a,"data-target":b,
-    "marker-end":"url(#arrow)"};
-  if(kind==="mutual")attrs["marker-start"]="url(#arrow)";
+    "marker-end":"url(#arrow-"+kind+")"};
+  if(kind==="mutual")attrs["marker-start"]="url(#arrow-mutual)";
   if(kind==="decision")attrs["marker-start"]="url(#diamond)";
   element("path",attrs,svg);
 }
@@ -280,11 +309,16 @@ function draw(){
   for(const r of rects.values())r.row=tops.indexOf(Math.round(r.top));
   svg.replaceChildren();
   const defs=element("defs",{},svg);
-  for(const [id,d] of [["arrow","M0,0 L7,4 L0,8 Z"],["diamond","M0,4 L4,0 L8,4 L4,8 Z"]]){
-    const marker=element("marker",{id,markerWidth:9,markerHeight:9,refX:7,refY:4,orient:"auto-start-reverse",markerUnits:"userSpaceOnUse"},defs);
-    element("path",{d,fill:"#9aa4b0"},marker);
+  for(const kind of Object.keys(kinds)){
+    const marker=element("marker",{id:"arrow-"+kind,class:kind,markerWidth:9,markerHeight:9,
+      refX:7,refY:4,orient:"auto-start-reverse",markerUnits:"userSpaceOnUse"},defs);
+    element("path",{d:"M0,0 L7,4 L0,8 Z"},marker);
   }
+  const diamond=element("marker",{id:"diamond",class:"decision",markerWidth:9,markerHeight:9,
+    refX:8,refY:4,orient:"auto-start-reverse",markerUnits:"userSpaceOnUse"},defs);
+  element("path",{d:"M0,4 L4,0 L8,4 L4,8 Z"},diamond);
   const limits={left:rects.get("raw").left-12,right:bounds.width-8};
+  inputPorts(rects,limits);
   for(const [a,b] of arrows)connector(a,b,rects,limits);
   highlight();
 }
@@ -324,6 +358,7 @@ $("close").onclick=()=>{
   $(labels[mode]).querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
 };
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mobile())$("close").click()});
+for(const kind of Object.keys(kinds))relationLabel($("guide"),kind);
 new ResizeObserver(draw).observe($("bands"));
 refresh();
 setInterval(refresh,5*60*1000);

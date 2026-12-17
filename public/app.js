@@ -1,27 +1,18 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const svg = $("links");
-const project = new URLSearchParams(location.search).get("project");
-const profile = roadmaps.find(r=>r.id===project) || roadmaps[0];
-const tracked = Boolean(profile.progress);
+let projects=[], profile, tracked=false, requestId=0;
 function configureView(){
-  document.title="開発ロードマップ | "+profile.name;
-  for(const entry of roadmaps){
-    const link=add($("profiles"),"a","",entry.name);
-    link.href=entry===roadmaps[0]?"./":"?project="+encodeURIComponent(entry.id);
-    if(entry===profile)link.setAttribute("aria-current","page");
-  }
-  if(profile.board){
-    $("board").href=profile.board;
-    $("board").hidden=false;
-  }
+  document.title=profile?"開発ロードマップ | "+profile.name:"開発ロードマップ";
+  $("board").hidden=!profile?.board;
+  if(profile?.board)$("board").href=profile.board;
+  else $("board").removeAttribute("href");
   for(const id of ["now","legend","syncInfo"])$(id).hidden=!tracked;
-  if(!tracked)$("updated").textContent="成果物ごとに、作業の内容と参照する情報を確認できます。必要な項目を選んで使ってください。";
 }
 const palette = {
   Done:["done","✓","完了"],"In progress":["doing","●","進行中"],
   "In review":["review","◈","レビュー中"],Ready:["ready","◇","着手可"],
-  Backlog:["backlog","○","未着手"],Unknown:["unknown","?","状態未設定"],empty:["empty","–","未登録"]
+  Backlog:["backlog","○","未着手"],Unknown:["unknown","?","状態未設定"],empty:["empty","–","Issueなし"]
 };
 let nodes, phases, selected, groups, byTask, arrows, mode = "graph";
 const opened = new Set();
@@ -39,12 +30,6 @@ function badge(parent,status,suffix=""){
   return add(parent,"span","badge "+cls,icon+" "+label+suffix);
 }
 function sum(items){return items.reduce((total,n)=>total+n,0)}
-function summarize(counts){
-  const total=sum(Object.values(counts));
-  if(!total)return "empty";
-  if(counts.Done===total)return "Done";
-  return ["In progress","In review","Ready","Backlog","Unknown"].find(s=>counts[s])||"Unknown";
-}
 function aggregate(group){
  const totals={};
  for(const n of group)for(const [status,count] of Object.entries(n.counts))totals[status]=(totals[status]||0)+count;
@@ -64,14 +49,15 @@ function statusLine(parent,n,compact=false){
 }
 function counters(){
   const all=aggregate(nodes.values()),count=sum(Object.values(all));
-  if(tracked){
-    $("ratio").textContent="完了 "+(all.Done||0)+" / "+count+" 件";
+  if(tracked&&count){
+    $("ratio").textContent="Issue完了 "+(all.Done||0)+" / "+count+" 件";
     add($("ratio"),"strong","",Math.round(100*(all.Done||0)/Math.max(1,count))+"%");
   }
   else $("ratio").textContent=groups.length+" 成果物　"+nodes.size+" タスク";
   $("legend").replaceChildren();
   for(const s of Object.keys(palette))if(all[s])badge($("legend"),s," "+all[s]);
-  if([...nodes.values()].some(n=>!n.total))badge($("legend"),"empty");
+  const empty=[...nodes.values()].filter(n=>!n.total).length;
+  if(empty)badge($("legend"),"empty"," "+empty);
   $("phases").replaceChildren(); $("table").replaceChildren();
   phases.forEach((p,i)=>{
     const group=[...nodes.values()].filter(n=>n.p===i);
@@ -97,7 +83,7 @@ function workList(){
   const work=$("work"), alerts=$("alerts");
   work.replaceChildren(); alerts.replaceChildren();
   const active=[...nodes.values()].filter(t=>t.counts["In progress"]);
-  $("now").querySelector("h2").textContent="進行中　"+active.length+" 件";
+  $("now").querySelector("h2").textContent="進行中　"+active.length+" タスク";
   for(const t of active.slice(0,3))statusLine(work,t,true);
   if(active.length>3){
     const extra=add(work,"details","","");
@@ -176,7 +162,7 @@ function details(){
   warning(numbers,n);
   add(area,"p","",n.out);
   checks(area,n);
-  if(profile.board){
+  if(tracked&&profile?.board&&n.total){
     const anchor=add(area,"a","","関連カードをカンバンで開く ↗");
     anchor.href=profile.board+"?filterQuery="+encodeURIComponent('タスク:"'+n.name+'"');
     anchor.target="_blank";anchor.rel="noopener";
@@ -298,8 +284,8 @@ function renderBandTitle(band,g){
   const label=add(toggle,"span","groupName",g.name);
   const names=[...new Set(tasks.map(t=>t.p))].sort((a,b)=>a-b).map(p=>phases[p]);
   add(label,"span","minor",names.join(" ・ "));
-  if(!tracked){
-    add(toggle,"span","groupProgress",tasks.length+" タスク");
+  if(!tracked || !total){
+    add(toggle,"span","groupProgress",tracked?"Issueなし":tasks.length+" タスク");
     return;
   }
   const progress=add(toggle,"span","groupProgress","完了 "+(totals.Done||0)+" / "+total);
@@ -355,60 +341,13 @@ function element(tag,props,parent){
   parent.append(el);
   return el;
 }
-// Leave space for distinct arrowheads where multiple inputs enter the same card.
-function inputPorts(rects){
-  const inputs=new Map();
-  for(const [a,b] of arrows){
-    const u=rects.get(a),v=rects.get(b);
-    if(!u||!v||v.row!==u.row+1)continue;
-    if(!inputs.has(b))inputs.set(b,[]);
-    inputs.get(b).push({id:a,x:u.x});
-  }
-  for(const [id,links] of inputs){
-    const r=rects.get(id);
-    links.sort((a,b)=>a.x-b.x);
-    const straight=links.findIndex(l=>Math.abs(l.x-r.x)<1);
-    const center=straight<0?(links.length-1)/2:straight;
-    r.ports=new Map(links.map((l,i)=>[l.id,r.x+(i-center)*18]));
-  }
-}
-function connector(a,b,rects){
-  const u=rects.get(a),v=rects.get(b);
-  if(!u||!v)return;
-  const kind=nodes.get(b).kinds[a]||"base";
-  const same=Math.abs(u.y-v.y)<2;
-  let path;
-  if(same){
-    if(v.left<u.right||v.left-u.right>60)return;
-    path="M"+u.right+" "+u.y+" H"+v.left;
-  }else{
-    const gap=v.top-u.bottom;
-    const endX=v.ports?.get(a);
-    if(gap<0||endX===undefined)return;
-    const level = u.x>v.x ? 0.29 : 0.71;
-    const mid=u.bottom+gap*level;
-    path="M"+u.x+" "+u.bottom+" V"+mid+" H"+endX+" V"+v.top;
-  }
-  const attrs={d:path,class:"connector "+kind,"data-source":a,"data-target":b,
-    "marker-end":"url(#arrow-"+kind+")"};
-  if(kind==="mutual")attrs["marker-start"]="url(#arrow-mutual)";
-  if(kind==="decision")attrs["marker-start"]="url(#diamond)";
-  element("path",attrs,svg);
-}
 function draw(){
   if(!nodes||mode!=="graph")return;
   const bounds=svg.getBoundingClientRect();
   if(!bounds.width)return;
-  const rects=new Map();
-  for(const id of nodes.keys()){
-    if(!opened.has(byTask.get(id).id))continue;
-    const r=$("node-"+id).getBoundingClientRect();
-    const left=r.left-bounds.left,top=r.top-bounds.top;
-    rects.set(id,{left,top,x:left+r.width/2,y:top+r.height/2,right:left+r.width,bottom:top+r.height});
-  }
-  // Breakpoints can split a row into multiple lines.
-  const tops=[...new Set([...rects.values()].map(r=>Math.round(r.top)))].sort((a,b)=>a-b);
-  for(const r of rects.values())r.row=tops.indexOf(Math.round(r.top));
+  const {endpoint,boxes}=measureGraph(groups,opened,bounds);
+  const edges=visibleEdges(nodes,arrows,endpoint,selected);
+  const gutter=$("bands").getBoundingClientRect().left-bounds.left;
   svg.replaceChildren();
   const defs=element("defs",{},svg);
   for(const kind of Object.keys(kinds)){
@@ -419,49 +358,96 @@ function draw(){
   const diamond=element("marker",{id:"diamond",class:"decision",markerWidth:9,markerHeight:9,
     refX:8,refY:4,orient:"auto-start-reverse",markerUnits:"userSpaceOnUse"},defs);
   element("path",{d:"M0,4 L4,0 L8,4 L4,8 Z"},diamond);
-  inputPorts(rects);
-  for(const [a,b] of arrows)connector(a,b,rects);
+  for(const edge of routeEdges(edges,boxes,bounds.width,gutter)){
+    const {d,kind,source,target}=edge;
+    const attrs={d,class:"connector "+kind,"data-source":source,"data-target":target,
+      "marker-end":"url(#arrow-"+kind+")"};
+    if(kind==="mutual")attrs["marker-start"]="url(#arrow-mutual)";
+    if(kind==="decision")attrs["marker-start"]="url(#diamond)";
+    const path=element("path",attrs,svg);
+    element("title",{},path).textContent=nodes.get(source).name+" → "+nodes.get(target).name;
+  }
   highlight();
 }
+async function getJSON(url){
+  const response=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw Error("Load error");
+  return response.json();
+}
+
+function renderProgress(progress,message,error=false){
+  const x=window.scrollX,y=window.scrollY;
+  const sidebar=document.querySelector("aside"),detail=document.querySelector(".detail");
+  const sideTop=sidebar.scrollTop,detailTop=detail.scrollTop;
+  const key=document.activeElement?.dataset.key,control=document.activeElement?.id;
+  tracked=Boolean(progress);
+  applyProgress(nodes,progress);
+  configureView();
+  $("updated").classList.toggle("error",error);
+  $("updated").textContent=message;
+  if(!nodes.has(selected)){
+    selected=[...nodes.values()].find(n=>n.status==="In progress")?.id||nodes.keys().next().value;
+    opened.add(byTask.get(selected).id);
+  }
+  counters();workList();renderBands();details();draw();highlight();
+  if(control?.startsWith("toggle-"))$(control)?.focus({preventScroll:true});
+  if(key)$(labels[mode]).querySelector('[data-key="'+key+'"]')?.focus({preventScroll:true});
+  sidebar.scrollTop=sideTop;
+  detail.scrollTop=detailTop;
+  window.scrollTo(x,y);
+}
+
+async function refresh(){
+  const request=++requestId;
+  if(!profile){
+    renderProgress(null,"進捗を非表示にしています。");
+    return;
+  }
+  let progress;
+  try{
+    progress=await getJSON(profile.progress);
+    if(!progress?.counts||!Number.isFinite(Date.parse(progress.updated)))throw Error("Invalid snapshot");
+  }catch{
+    if(request===requestId)renderProgress(null,"進捗を取得できないため、依存関係のみ表示しています。",true);
+    return;
+  }
+  if(request!==requestId)return;
+  const time=new Date(progress.updated);
+  renderProgress(progress,"進捗の最終変更 "+time.toLocaleString("ja-JP",{timeZone:"Asia/Tokyo",dateStyle:"medium",timeStyle:"short"})+" JST");
+}
+
+function changeProject(){
+  const id=$("project").value;
+  const url=new URL(location.href);
+  url.searchParams.set("project",id);
+  history.replaceState(null,"",url);
+  profile=projectFor(projects,id);
+  if(profile)renderProgress(null,"進捗を読み込んでいます…");
+  refresh();
+}
+
 async function loadData(){
- const get=async url=>{
-   const r=await fetch(url,{cache:"no-store"});
-   if(!r.ok)throw Error("Load error");
-   return r.json();
- };
- const [model,progress]=await Promise.all([get(profile.map),tracked?get(profile.progress):{counts:{}}]);
- phases=model.phases;groups=model.groups;
- nodes=new Map(model.nodes.map(n=>[n.id,n]));
- byTask=indexGroups(groups,nodes);
- arrows=localArrows(model.arrows,byTask);
- for(const n of nodes.values()){
-   n.counts=progress.counts[n.id]||{};
-   n.revision=progress.revisions?.[n.id]||0;
-   n.total=sum(Object.values(n.counts));n.status=summarize(n.counts);
-   n.uses=model.nodes.filter(t=>Object.hasOwn(t.refs,n.id)).map(t=>t.id);
- }
- for(const n of nodes.values())n.checks=reviewReasons(n,nodes);
- $("updated").classList.remove("error");
- if(tracked){
-   const time=new Date(progress.updated);
-   $("updated").textContent="進捗の最終変更 "+time.toLocaleString("ja-JP",{timeZone:"Asia/Tokyo",dateStyle:"medium",timeStyle:"short"})+" JST";
- }
- if(!nodes.has(selected)){
-   selected=model.nodes.find(n=>n.status==="In progress")?.id||model.nodes[0].id;
-   opened.add(byTask.get(selected).id);
- }
- const key=document.activeElement?.dataset.key,control=document.activeElement?.id;
- counters();if(tracked)workList();renderBands();details();draw();highlight();
- if(control?.startsWith("toggle-"))$(control)?.focus({preventScroll:true});
- if(key)$(labels[mode]).querySelector('[data-key="'+key+'"]')?.focus({preventScroll:true});
+  const [model,config]=await Promise.all([getJSON("generic.json"),getJSON("projects.json").catch(()=>null)]);
+  phases=model.phases;groups=model.groups;
+  nodes=new Map(model.nodes.map(n=>[n.id,n]));
+  byTask=indexGroups(groups,nodes);
+  arrows=model.arrows;
+  for(const n of nodes.values())n.uses=model.nodes.filter(t=>Object.hasOwn(t.refs,n.id)).map(t=>t.id);
+  if(!Array.isArray(config)||!config.length){
+    renderProgress(null,"プロジェクト一覧を取得できないため、依存関係のみ表示しています。",true);
+    return;
+  }
+  projects=config;
+  const picker=$("project");
+  for(const entry of projects)add(picker,"option","",entry.name).value=entry.id;
+  profile=projectFor(projects,new URLSearchParams(location.search).get("project"));
+  picker.value=profile?.id||"general";
+  picker.disabled=false;
+  picker.onchange=changeProject;
+  await refresh();
+  setInterval(()=>{if(profile)refresh()},5*60*1000);
 }
-function refresh(){
- loadData().catch(()=>{
-   $("updated").textContent=tracked?"最新の進捗を取得できません。GitHub Projects で確認してください。":"ロードマップを取得できませんでした。";
-   $("updated").classList.add("error");
- });
-}
-for(const button of Object.keys(labels))$(button).onclick=()=>switchMode(button);
+for(const button of Object.keys(labels))$(button).onclick=()=>{if(selected)switchMode(button)};
 $("expand").onclick=()=>toggleAll(true);
 $("collapse").onclick=()=>toggleAll(false);
 $("close").onclick=()=>{
@@ -471,6 +457,7 @@ $("close").onclick=()=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mobile())$("close").click()});
 for(const kind of Object.keys(kinds))relationLabel($("guide"),kind);
 new ResizeObserver(draw).observe($("bands"));
-configureView();
-refresh();
-if(tracked)setInterval(refresh,5*60*1000);
+loadData().catch(()=>{
+  $("updated").textContent="ロードマップを取得できませんでした。";
+  $("updated").classList.add("error");
+});

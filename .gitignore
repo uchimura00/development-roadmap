@@ -1,3 +1,4 @@
 __pycache__/
 public/progress.json
+public/progress-*.json
 .DS_Store

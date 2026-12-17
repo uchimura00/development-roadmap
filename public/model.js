@@ -46,8 +46,27 @@ function indexGroups(groups, nodes) {
   return byTask;
 }
 
-function localArrows(arrows, byTask) {
-  return arrows.filter(([a,b])=>byTask.get(a)===byTask.get(b));
+// A URL may select a configured project, never an arbitrary progress URL.
+function projectFor(projects,id){
+  if(id===null)return projects[0];
+  return projects.find(p=>p.id===id);
 }
 
-if (typeof module !== "undefined") module.exports = {reviewReasons,relationshipGroups,indexGroups,localArrows};
+function summarize(counts){
+  const total=Object.values(counts).reduce((sum,count)=>sum+count,0);
+  if(!total)return "empty";
+  if(counts.Done===total)return "Done";
+  return ["In progress","In review","Ready","Backlog","Unknown"].find(s=>counts[s])||"Unknown";
+}
+
+function applyProgress(nodes,progress){
+  for(const n of nodes.values()){
+    n.counts=progress?.counts[n.id]||{};
+    n.revision=progress?.revisions?.[n.id]||0;
+    n.total=Object.values(n.counts).reduce((sum,count)=>sum+count,0);
+    n.status=summarize(n.counts);
+  }
+  for(const n of nodes.values())n.checks=reviewReasons(n,nodes);
+}
+
+if (typeof module !== "undefined") module.exports = {reviewReasons,relationshipGroups,indexGroups,projectFor,applyProgress};

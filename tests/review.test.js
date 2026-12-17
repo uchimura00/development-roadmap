@@ -1,7 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const {reviewReasons,relationshipGroups,indexGroups,localArrows} = require("../public/model.js");
-const model = require("../public/map.json");
+const {reviewReasons,relationshipGroups,indexGroups,projectFor,applyProgress} = require("../public/model.js");
+const model = require("../public/generic.json");
 
 function inspect(id, changes) {
   const fixture = {wire:["screens"],screens:["choice"],choice:[],screen:["api"],api:["screen"]};
@@ -56,7 +56,31 @@ test("each task belongs to exactly one collapsible deliverable",()=>{
   const groups = [{id:"one",rows:[["a"],["b"]]},{id:"two",rows:[["c"]]}];
   const byTask = indexGroups(groups,nodes);
   assert.equal(byTask.get("c"),groups[1]);
-  assert.deepEqual(localArrows([["a","b"],["b","c"],["c","a"]],byTask),[["a","b"]]);
   assert.throws(()=>indexGroups(groups.slice(0,1),nodes),/Missing/);
   assert.throws(()=>indexGroups([...groups,groups[0]],nodes),/Invalid/);
+});
+
+test("only configured progress sources can overlay the generic diagram",()=>{
+  const projects=[{id:"other"},{id:"graduation"}];
+  assert.equal(projectFor(projects,null),projects[0]);
+  assert.equal(projectFor(projects,"graduation"),projects[1]);
+  assert.equal(projectFor(projects,"other"),projects[0]);
+  assert.equal(projectFor(projects,"general"),undefined);
+  assert.equal(projectFor(projects,"https://unknown.invalid"),undefined);
+});
+
+test("switching projects or hiding progress clears old counts, warnings and revisions",()=>{
+  const nodes=new Map([["a",{id:"a",refs:{}}],["b",{id:"b",refs:{a:"input"}}]]);
+  applyProgress(nodes,{counts:{a:{Ready:1,Done:2},b:{Done:1}},revisions:{a:2,b:1}});
+  assert.equal(nodes.get("a").total,3);
+  assert.equal(nodes.get("a").status,"Ready");
+  assert.deepEqual(nodes.get("b").checks,[{id:"a",newer:true}]);
+  applyProgress(nodes,{counts:{b:{"In progress":1}}});
+  assert.equal(nodes.get("a").total,0);
+  assert.equal(nodes.get("a").revision,0);
+  assert.equal(nodes.get("a").status,"empty");
+  assert.deepEqual(nodes.get("b").checks,[]);
+  applyProgress(nodes,null);
+  assert.equal(nodes.get("b").status,"empty");
+  assert.deepEqual(nodes.get("b").counts,{});
 });

@@ -12,6 +12,9 @@
     "cases": {
       "In progress": 1
     },
+    "chat": {
+      "Backlog": 1
+    },
     "choice": {
       "In progress": 1
     },
@@ -60,6 +63,9 @@
     "release": {
       "Backlog": 1
     },
+    "remote": {
+      "Backlog": 1
+    },
     "roles": {
       "Done": 1
     },
@@ -102,14 +108,14 @@
     "arch": 0,
     "auth": 0,
     "cases": 0,
-    "chat": 0,
+    "chat": 5,
     "choice": 0,
     "connect": 1,
     "data": 0,
     "external": 0,
     "flow": 0,
     "fn": 0,
-    "friends": 3,
+    "friends": 4,
     "goal": 0,
     "limits": 0,
     "local": 2,
@@ -122,7 +128,7 @@
     "ranging": 0,
     "receipt": 0,
     "release": 0,
-    "remote": 0,
+    "remote": 3,
     "roles": 0,
     "rules": 0,
     "screen": 0,
@@ -137,5 +143,5 @@
     "value": 0,
     "wire": 0
   },
-  "updated": "2026-12-17T15:02:58+00:00"
+  "updated": "2026-12-17T15:03:00+00:00"
 }

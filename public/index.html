@@ -4,22 +4,27 @@
 <meta name="color-scheme" content="dark"><meta name="theme-color" content="#10151e">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>開発ロードマップ | graduation-project</title>
-<link rel="stylesheet" href="./style.css"><script src="./app.js" defer></script>
+<link rel="stylesheet" href="./style.css"><script src="./model.js" defer></script><script src="./app.js" defer></script>
 </head><body>
 <header><div class="wrap bar"><div class="brand"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><path d="M5 6v17M5 16h9q8 0 8-8V6" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="5" cy="6" r="3.5"/><circle cx="5" cy="23" r="3.5"/><circle cx="22" cy="6" r="3.5"/></g></svg>graduation-project</div><a href="https://github.com/users/uchimura00/projects/5" target="_blank" rel="noopener">GitHub Projects ↗</a></div></header>
 <main class="wrap">
 <section class="heading"><div><h1>開発ロードマップ</h1><div id="updated" role="status">進捗を読み込んでいます…</div></div><div id="ratio"></div></section>
-<div id="phases"></div>
+<nav id="phases" aria-label="工程へ移動"></nav>
 <div class="dashboard">
 <section class="map">
-<div class="bar"><h2>成果物の依存関係</h2><div class="switch"><button id="graph" aria-pressed="true">全体図</button><button id="list" aria-pressed="false">一覧</button></div></div>
+<div class="bar"><h2>成果物の依存関係</h2><div class="switch"><button id="graph" aria-pressed="true">全体図</button><button id="focus" aria-pressed="false">関連図</button><button id="list" aria-pressed="false">一覧</button></div></div>
+<p class="reading"><strong>↓ 上から下が標準の作成順</strong>　同じ段は左から右へ。矢印は「参照元 → 利用先」を示します。</p>
 <div id="legend"></div>
-<div id="visual"><svg id="roadmap" aria-label="主な参照関係。各成果物を選択すると詳細が開きます"></svg></div>
-<div hidden id="table"></div>
-<p class="note">矢印は主な参照関係、破線は条件付きの参照です。成果物を選ぶと、ほかの参照先や必要な情報も確認できます。</p>
-</section>
-<aside><section id="now"><h2>進行中</h2><div id="work"></div></section><section class="detail"><button id="close" aria-label="詳細を閉じる">×</button><div id="selection" aria-live="polite"></div></section></aside>
+<div id="visual">
+<div class="guide"><span>→ 前提</span><span>⇢ 条件付き</span><span>◆ 判断材料</span><span>↔ 相互調整</span></div>
+<div id="roadmap"><svg id="links" aria-hidden="true"></svg><div id="bands"></div></div>
 </div>
-<footer>GitHub Projects の「成果物」を設定した未アーカイブのカードを集計。進捗率は登録タスク数に対する完了件数の割合です。<br>定期更新は毎時13分・43分の予定です。GitHub Actions の混雑などで反映が遅れる場合があります。</footer>
+<div id="relations" hidden></div>
+<div hidden id="table"></div>
+<p class="note">全体図は主な関係を抜粋しています。着手日や締切は表しません。各成果物の「関連図」で、すべての参照元と利用先を確認できます。</p>
+</section>
+<aside><section id="now"><h2>進行中</h2><div id="work"></div><div id="alerts"></div></section><section class="detail"><button id="close" aria-label="詳細を閉じる">×</button><div id="selection" aria-live="polite"></div></section></aside>
+</div>
+<footer>背景色は工程、各枠内の記号と文字は進捗を示します。要再確認の表示は完了件数に影響しません。<br>GitHub Projects の「成果物」を設定した未アーカイブのカードを集計。進捗率は登録タスク数に対する完了件数の割合です。<br>定期更新は毎時13分・43分の予定です。GitHub Actions の混雑などで反映が遅れる場合があります。</footer>
 <noscript>依存関係図の表示にはJavaScriptが必要です。</noscript>
 </main></body></html>

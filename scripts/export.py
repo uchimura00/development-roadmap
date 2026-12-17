@@ -10,7 +10,7 @@ STATUSES = {"Backlog", "Ready", "In progress", "In review", "Done", "Unknown"}
 
 
 def validate(data):
-    if set(data) != {"updated", "counts"} or not data["counts"]:
+    if set(data) - {"updated", "counts", "revisions"} or not data.get("counts"):
         raise ValueError("Invalid snapshot")
     if datetime.fromisoformat(data["updated"]).tzinfo is None:
         raise ValueError("Missing timezone")
@@ -19,6 +19,11 @@ def validate(data):
             raise ValueError("Unexpected stage or status")
         if any(type(n) is not int or n < 1 for n in group.values()):
             raise ValueError("Invalid count")
+    revisions = data.get("revisions", {})
+    if not isinstance(revisions, dict) or set(revisions) - STAGES:
+        raise ValueError("Unexpected revision keys")
+    if any(type(n) is not int or not 0 <= n <= len(STAGES) for n in revisions.values()):
+        raise ValueError("Invalid revision order")
     return data
 
 

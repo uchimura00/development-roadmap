@@ -96,6 +96,9 @@
     "security": {
       "Ready": 1
     },
+    "seq": {
+      "Backlog": 1
+    },
     "spec": {
       "In review": 1
     },
@@ -153,7 +156,7 @@
     "screen": 0,
     "screens": 0,
     "security": 0,
-    "seq": 0,
+    "seq": 16,
     "ship": 0,
     "spec": 0,
     "state": 0,
@@ -163,5 +166,5 @@
     "view": 15,
     "wire": 0
   },
-  "updated": "2026-12-17T10:39:29+00:00"
+  "updated": "2026-12-17T10:39:35+00:00"
 }

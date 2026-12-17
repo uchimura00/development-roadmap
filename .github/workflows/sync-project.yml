@@ -1,0 +1,48 @@
+name: Sync project and request roadmap update
+on:
+  workflow_call:
+    secrets:
+      PROJECT_SYNC_TOKEN:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    if: >-
+      (github.event_name == 'issues') ||
+      (github.event_name == 'pull_request_target' && github.event.pull_request.base.ref == 'main') ||
+      (github.event_name == 'pull_request_review' && github.event.pull_request.base.ref == 'main' &&
+       github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read project settings from the caller's main branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: refs/heads/main
+          path: caller
+          sparse-checkout: /.github/roadmap/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Check out the same revision as this workflow
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: shared
+          sparse-checkout: /automation/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Sync issue status with Projects
+        run: python3 -I shared/automation/sync.py
+        env:
+          ROADMAP_PROJECT: caller/.github/roadmap/project.json
+          GH_TOKEN: ${{ secrets.PROJECT_SYNC_TOKEN }}
+      - name: Request roadmap refresh
+        run: gh workflow run pages.yml --repo "$ROADMAP_REPOSITORY" --ref main
+        env:
+          ROADMAP_REPOSITORY: ${{ job.workflow_repository }}
+          GH_TOKEN: ${{ secrets.PROJECT_SYNC_TOKEN }}

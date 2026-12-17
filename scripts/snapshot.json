@@ -66,6 +66,9 @@
     "poc": {
       "Backlog": 1
     },
+    "proc": {
+      "Backlog": 1
+    },
     "quality": {
       "Done": 1
     },
@@ -132,7 +135,7 @@
     "plan": 2,
     "planTest": 7,
     "poc": 4,
-    "proc": 0,
+    "proc": 12,
     "quality": 0,
     "raw": 1,
     "release": 0,
@@ -151,5 +154,5 @@
     "view": 0,
     "wire": 0
   },
-  "updated": "2026-12-17T10:39:18+00:00"
+  "updated": "2026-12-17T10:39:24+00:00"
 }

@@ -9,6 +9,9 @@
     "arch": {
       "In progress": 1
     },
+    "auth": {
+      "Backlog": 1
+    },
     "choice": {
       "In progress": 1
     },
@@ -43,6 +46,9 @@
       "Ready": 1
     },
     "logical": {
+      "Backlog": 1
+    },
+    "module": {
       "Backlog": 1
     },
     "nav": {
@@ -102,7 +108,7 @@
     "adapter": 0,
     "api": 6,
     "arch": 0,
-    "auth": 0,
+    "auth": 12,
     "cases": 0,
     "choice": 0,
     "data": 0,
@@ -119,7 +125,7 @@
     "if": 0,
     "limits": 0,
     "logical": 8,
-    "module": 0,
+    "module": 11,
     "monitor": 0,
     "nav": 0,
     "ops": 5,
@@ -145,5 +151,5 @@
     "view": 0,
     "wire": 0
   },
-  "updated": "2026-12-17T10:39:15+00:00"
+  "updated": "2026-12-17T10:39:18+00:00"
 }

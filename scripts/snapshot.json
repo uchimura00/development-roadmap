@@ -15,6 +15,9 @@
     "choice": {
       "In progress": 1
     },
+    "connect": {
+      "Backlog": 1
+    },
     "data": {
       "Done": 1
     },
@@ -95,7 +98,7 @@
     "cases": 0,
     "chat": 0,
     "choice": 0,
-    "connect": 0,
+    "connect": 1,
     "data": 0,
     "external": 0,
     "flow": 0,
@@ -128,5 +131,5 @@
     "value": 0,
     "wire": 0
   },
-  "updated": "2026-12-17T15:00:57+00:00"
+  "updated": "2026-12-17T15:02:50+00:00"
 }

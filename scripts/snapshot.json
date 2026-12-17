@@ -15,6 +15,9 @@
     "data": {
       "Done": 1
     },
+    "db": {
+      "Backlog": 1
+    },
     "erd": {
       "Ready": 1
     },
@@ -31,13 +34,16 @@
       "Done": 1
     },
     "goal": {
-      "Backlog": 1
+      "Done": 1
     },
     "if": {
       "Backlog": 1
     },
     "limits": {
       "Ready": 1
+    },
+    "logical": {
+      "Backlog": 1
     },
     "nav": {
       "Done": 1
@@ -58,7 +64,7 @@
       "Backlog": 1
     },
     "roles": {
-      "Backlog": 1
+      "Done": 1
     },
     "rules": {
       "Backlog": 1
@@ -82,7 +88,7 @@
       "Backlog": 1
     },
     "value": {
-      "Backlog": 1
+      "Done": 1
     },
     "wire": {
       "Done": 1
@@ -91,38 +97,38 @@
   "revisions": {
     "accept": 0,
     "adapter": 0,
-    "api": 8,
+    "api": 6,
     "arch": 0,
     "auth": 0,
     "cases": 0,
     "choice": 0,
     "data": 0,
-    "db": 0,
+    "db": 7,
     "defects": 0,
     "dev": 0,
     "erd": 0,
-    "existing": 5,
+    "existing": 3,
     "external": 0,
     "flow": 0,
     "fn": 0,
-    "goal": 3,
+    "goal": 10,
     "handler": 0,
     "if": 0,
     "limits": 0,
-    "logical": 0,
+    "logical": 8,
     "module": 0,
     "monitor": 0,
     "nav": 0,
-    "ops": 7,
-    "plan": 4,
+    "ops": 5,
+    "plan": 2,
     "planTest": 0,
-    "poc": 6,
+    "poc": 4,
     "proc": 0,
     "quality": 0,
     "raw": 1,
     "release": 0,
-    "roles": 3,
-    "rules": 4,
+    "roles": 10,
+    "rules": 2,
     "screen": 0,
     "screens": 0,
     "security": 0,
@@ -132,9 +138,9 @@
     "state": 0,
     "test": 0,
     "ui": 0,
-    "value": 2,
+    "value": 9,
     "view": 0,
     "wire": 0
   },
-  "updated": "2026-12-17T10:39:02+00:00"
+  "updated": "2026-12-17T10:39:10+00:00"
 }

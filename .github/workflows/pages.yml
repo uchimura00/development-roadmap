@@ -4,8 +4,7 @@ on:
   push:
     branches: [main]
     paths: ['public/**', 'scripts/**', 'tests/**']
-  schedule:
-    - cron: '13,43 * * * *'
+
 permissions:
   contents: read
 concurrency:
@@ -21,8 +20,6 @@ jobs:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests
       - name: Export progress counts
-        env:
-          GH_TOKEN: ${{ secrets.PROJECT_READ_TOKEN }}
         run: python3 scripts/export.py
       - uses: actions/upload-pages-artifact@v5
         with:

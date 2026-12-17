@@ -30,6 +30,9 @@
     "fn": {
       "Done": 1
     },
+    "friends": {
+      "Backlog": 1
+    },
     "goal": {
       "Done": 1
     },
@@ -106,7 +109,7 @@
     "external": 0,
     "flow": 0,
     "fn": 0,
-    "friends": 0,
+    "friends": 3,
     "goal": 0,
     "limits": 0,
     "local": 2,
@@ -134,5 +137,5 @@
     "value": 0,
     "wire": 0
   },
-  "updated": "2026-12-17T15:02:54+00:00"
+  "updated": "2026-12-17T15:02:58+00:00"
 }

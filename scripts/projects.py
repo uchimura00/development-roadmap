@@ -76,6 +76,9 @@ def aggregate(cards, tasks, statuses, baseline=None):
         if not task:
             raise ValueError("Unknown task. Check the タスク options against generic.json.")
         status = (item["status"] or {}).get("name")
+        # Keep a single snapshot format for native Issue Status and legacy boards.
+        if status == "Todo":
+            status = "Ready"
         counts[task][status if status in statuses else "Unknown"] += 1
         stamp = latest_change(item)
         if stamp and (not baseline or stamp >= baseline):

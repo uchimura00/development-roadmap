@@ -89,6 +89,23 @@ class ProjectTest(TestCase):
         handle.assert_not_called()
 
     @patch.object(sync, "sync")
+    def test_status_notifications_never_write_to_projects(self, update):
+        for name in ("Backlog", "Todo", "In progress", "In review", "Done"):
+            sync.handle({"action": "status_changed", "issue": {"number": 7},
+                         "status": {"name": name}})
+        update.assert_not_called()
+
+    def test_synced_board_supports_todo_and_preserves_reopen_destination(self):
+        config = json.loads(self.project.read_text())
+        config["statuses"]["first-1"] = "Todo"
+        self.project.write_text(json.dumps(config))
+        sync.configure(self.project)
+        task = issue(assignees={"totalCount": 1})
+        self.assertEqual(sync.status(task, {"action": "assigned"}, "Todo"), "In progress")
+        for name in ("Backlog", "Todo", "In progress", "In review"):
+            self.assertEqual(sync.status(task, {"action": "reopened"}, name), name)
+
+    @patch.object(sync, "sync")
     def test_issue_edits_and_manual_refresh_leave_board_untouched(self, update):
         sync.handle({"action": "edited", "issue": {"number": 7}})
         sync.handle({"inputs": {}})

@@ -50,6 +50,13 @@ class ProjectTests(TestCase):
         export(self.public)
 
     @patch("scripts.export.items")
+    def test_todo_and_legacy_ready_share_one_display_status(self, read):
+        read.return_value = [card(status="Todo"), card(status="Ready")]
+        self.publish(self.first)
+        data = json.loads((self.public / self.first["progress"]).read_text())
+        self.assertEqual(data["counts"], {"dev": {"Ready": 2}})
+
+    @patch("scripts.export.items")
     def test_separate_projects_use_the_same_generic_task_ids(self, read):
         read.side_effect = [[card()] * 3, [card(status="Ready")] * 2]
         self.publish(self.first, self.second)

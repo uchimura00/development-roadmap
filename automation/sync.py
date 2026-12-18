@@ -23,7 +23,8 @@ def validate_settings():
     # Reject incomplete mappings before making any writes to the caller's board.
     if not {"Status", "タスク", "工程", "成果物"} <= FIELDS.keys() or len(set(FIELDS.values())) < 4:
         raise ValueError("Missing or duplicate project fields")
-    if not {"Backlog", "Ready", "In progress", "In review", "Done"} <= STATUSES.keys():
+    if not {"Backlog", "In progress", "In review", "Done"} <= STATUSES.keys() or not (
+            {"Todo", "Ready"} & STATUSES.keys()):
         raise ValueError("Missing status mapping")
     options = set()
     for name, (task, phase) in CONFIG["stages"].items():
@@ -137,6 +138,11 @@ def reviewable(pr):
 def status(issue, event, current):
     if issue["closed"]:
         return "Done" if issue["stateReason"] == "COMPLETED" else None
+    # Moving a Done card to an open column also sends reopened.
+    if event["action"] == "reopened" and "pull_request" not in event and "Todo" in STATUSES:
+        if current in STATUSES and current != "Done":
+            return current
+        return None
     linked = [p for p in issue["closedByPullRequestsReferences"]["nodes"]
               if p["state"] == "OPEN" and p["baseRefName"] == "main"
               and p["repository"]["nameWithOwner"] == REPO]
@@ -148,7 +154,7 @@ def status(issue, event, current):
         return None
     if event["action"] == "reopened":
         return "In progress"
-    if issue["assignees"]["totalCount"] and current in (None, "Backlog", "Ready"):
+    if issue["assignees"]["totalCount"] and current in (None, "Backlog", "Ready", "Todo"):
         return "In progress"
     return current or "Backlog"
 
@@ -174,8 +180,8 @@ def handle(event):
         if pr["base"]["ref"] == "main":
             for number in closing_issues(pr["number"]):
                 sync(number, event)
-    # Editing the issue text should refresh the roadmap without resetting manual status.
-    elif "issue" in event and event["action"] != "edited":
+    # Native status sync and text edits only request a fresh read of the board.
+    elif "issue" in event and event["action"] in {"opened", "assigned", "reopened", "closed"}:
         sync(event["issue"]["number"], event)
 
 

@@ -22,7 +22,7 @@
 
 1. カンバンのカードで「工程」「成果物」「タスク」を選び、Status を変更する。下書きでも集計できる。
 2. カンバンに合わせて未着手は緑、着手可は青、進行中は黄、レビュー中は紫、完了はオレンジで示す。各状態には記号と文字も添える。工程ごとのバーは完了率を示す。タスクを選ぶと参照元と後続の作業を確認できる。関連カードへのリンクでカンバンを絞り込める。
-3. 連携元のIssue・PRの対象イベントでカンバンが同期されると、公開側で集計を開始する。カンバンだけを編集した場合は [Update roadmap](https://github.com/uchimura00/development-roadmap/actions/workflows/pages.yml) の「Run workflow」で main を実行する。定期実行は行わない。開いたページは5分ごとに公開済みの集計を再取得する。この再取得でActionsは起動しない。
+3. Issueとの同期を有効にしたProjectでは、カンバンの列移動でIssue Statusが変わると自動で再集計する。Issue・PR・レビューの対象イベントでも更新する。下書きカードの移動、タスクの付け替えなどIssueに変更がない操作は [Update roadmap](https://github.com/uchimura00/development-roadmap/actions/workflows/pages.yml) の「Run workflow」で main を実行する。定期実行は行わない。開いたページは5分ごとに公開済みの集計を再取得する。この再取得でActionsは起動しない。
 
 「タスク」を設定したアーカイブ外のカードが集計対象。工程の区分は public/generic.json のタスク定義に従う。複数のカードがあれば、全件完了で完了、それ以外は進行中、レビュー中、着手可、未着手、状態未設定の順に表示する。未登録の枠は進捗率に含めない。図の線は参照関係の代表例で、着手を自動制限しない。
 
@@ -51,7 +51,7 @@ python3 -m http.server --bind 127.0.0.1 --directory public 8276
 
 ## プロジェクトを追加する
 
-1. GitHub Projects に単一選択の「タスク」を作り、選択肢を `public/generic.json` のタスク名に合わせる。Status は Backlog、Ready、In progress、In review、Done を使用する。
+1. GitHub Projects に単一選択の「タスク」を作り、選択肢を `public/generic.json` のタスク名に合わせる。Status は Backlog、Todo、In progress、In review、Done を使用する。公開用の集計では Todo を従来の Ready と同じ「着手可」にまとめる。
 2. 公開してよいプロジェクト名とURLを `public/projects.json` に登録する。id、board、progress はそれぞれ一意にする。general は進捗非表示用。初期登録時の更新を警告から除外する場合だけ、baseline にタイムゾーン付きの集計開始日時を設定する。
 
 ```json
@@ -68,6 +68,10 @@ python3 -m http.server --bind 127.0.0.1 --directory public 8276
 
 ## カンバンの自動更新を使う
 
+同じ所有者のリポジトリとProjectで、各列の名前をIssue Statusに合わせる。既存のカードとIssueの進捗を照合し、Projectの Workflows → Statuses → [Sync with issue status](https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/about-issue-statuses#syncing-statuses-with-projects) をオンにする。既存の差異は自動解消されない。Doneへの移動はIssueを閉じ、Doneから作業中の列に戻すと再オープンする。
+
+GitHubがカンバンとIssueを双方向に同期する。`issues.status_changed` ではカンバンに書き戻さず再集計を依頼する。開閉を伴う場合は closed / reopened 側で処理する。Todo を使用するProjectでは再オープン時の移動先を維持する。旧設定の Ready も利用できるが、同名のIssue Statusがなければその列への移動では通知されない。
+
 共通の同期処理は `automation/sync.py`、テストは `tests/test_sync.py`、実行手順は `.github/workflows/sync-project.yml` に置く。呼び出し元のリポジトリでジョブが実行される。Issue名、本文、カードのID、認証情報は公開データに含めない。
 
 連携元の main に置くファイルは以下の3つ。設定の書式は [テスト用の設定例](tests/test_sync.py) の `write_project` を参照する。
@@ -80,7 +84,7 @@ python3 -m http.server --bind 127.0.0.1 --directory public 8276
 name: Sync project
 on:
   issues:
-    types: [opened, assigned, reopened, closed, edited]
+    types: [opened, assigned, reopened, closed, edited, status_changed]
   pull_request_target:
     branches: [main]
     types: [opened, edited, reopened, ready_for_review, converted_to_draft, closed]

@@ -10,8 +10,10 @@ permissions:
 
 jobs:
   sync:
+    # A state transition already has a dedicated closed or reopened delivery.
     if: >-
-      (github.event_name == 'issues') ||
+      (github.event_name == 'issues' &&
+       (github.event.action != 'status_changed' || !github.event.changes.state.from)) ||
       (github.event_name == 'pull_request_target' && github.event.pull_request.base.ref == 'main') ||
       (github.event_name == 'pull_request_review' && github.event.pull_request.base.ref == 'main' &&
        github.event.pull_request.head.repo.full_name == github.repository) ||

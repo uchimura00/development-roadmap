@@ -13,13 +13,13 @@
     {"id":"external-design","name":"外部設計書","rows":[["security","if"],["spec","state"],["screens","screen"]]},
     {"id":"ui","name":"UIデザイン","rows":[["nav","wire"],["ui"]]},
     {"id":"technology","name":"技術設計書","rows":[["existing","choice"],["arch","api"],["erd","logical"],["db","module","auth"],["proc","adapter","handler"],["view","seq"]]},
-    {"id":"testing","name":"検証・試験記録","rows":[["poc","planTest"],["cases","defects"],["test"]]},
+    {"id":"testing","name":"検証・試験記録","rows":[["feasibility"],["poc","planTest"],["cases","defects"],["test"]]},
     {"id":"code","name":"アプリ・テストコード","rows":[["dev"]]},
     {"id":"submission","name":"リリース・引き継ぎ資料","rows":[["ops","monitor"],["release","ship"]]}
   ],
   "rows": [
     [["raw","value"]],
-    [["goal","roles","plan","limits"],["flow","rules","fn","data"],["quality","external","accept"]],
+    [["goal","roles","plan","limits"],["flow","feasibility","rules","fn"],["quality","data","external","accept"]],
     [["existing","poc","choice","arch"],["security","if","spec","state"],["ops","erd","screens","nav"],["planTest","wire","ui"],["screen","api"]],
     [["logical","db","module","auth"],["proc","adapter","handler","view"],["seq","monitor","cases"]],
     [["dev"]],
@@ -32,6 +32,12 @@
     ["goal","roles"],
     ["plan","limits"],
     ["roles","flow"],
+    ["flow","feasibility"],
+    ["limits","feasibility"],
+    ["feasibility","rules"],
+    ["feasibility","fn"],
+    ["feasibility","quality"],
+    ["feasibility","poc"],
     ["flow","rules"],
     ["rules","fn"],
     ["fn","data"],
@@ -176,15 +182,29 @@
       "out": "誰がどの順番で何を行うか。通常の流れと分岐を示す。"
     },
     {
+      "id": "feasibility",
+      "name": "要求の実現可能性を検証する",
+      "p": 1,
+      "refs": {
+        "flow": "誰がどの場面で何をしたいか。実現できるか確認が必要な操作と期待する結果。",
+        "limits": "対象環境と利用できる機器、予算、期限など、検証と提供範囲に関わる制約。"
+      },
+      "kinds": {},
+      "out": "要求を確定するために必要な点を資料や試作で確かめる。条件ごとに実現可能・実現困難・未検証を分け、根拠と要件への影響を記録する。"
+    },
+    {
       "id": "rules",
       "name": "業務ルールを定める",
       "p": 1,
       "refs": {
         "raw": "現行の規程と例外時の判断基準。",
         "roles": "申請、承認、取消を行える人と権限の範囲。",
-        "flow": "判断が必要な場面と、その結果で変わる手順。"
+        "flow": "判断が必要な場面と、その結果で変わる手順。",
+        "feasibility": "実現性が判断に影響する場合、許可できる操作、保証できる範囲、例外時の制限。"
       },
-      "kinds": {},
+      "kinds": {
+        "feasibility": "conditional"
+      },
       "out": "判断の条件、許可する操作、禁止事項、例外時の対応を一覧にする。"
     },
     {
@@ -195,9 +215,12 @@
         "flow": "利用者ごとの行動、判断が必要な場面、期待する結果。",
         "goal": "システム化する範囲と対象外の作業。",
         "rules": "操作の成立条件、禁止事項、例外時の扱い。",
-        "roles": "機能を使う人と結果を確認する人。"
+        "roles": "機能を使う人と結果を確認する人。",
+        "feasibility": "環境や技術の制約で動作が変わる場合、提供できる機能と代替操作が必要な条件。"
       },
-      "kinds": {},
+      "kinds": {
+        "feasibility": "conditional"
+      },
       "out": "機能一覧にはID・分類・機能名、機能要件には利用できる人と満たすべき動作を書く。同じ表で管理できる。"
     },
     {
@@ -208,9 +231,12 @@
         "goal": "対象者、利用の規模、止まると困る業務。",
         "raw": "利用時間帯、端末環境、許容できる待ち時間、情報保護の条件。",
         "flow": "利用頻度、同時に使う人数、応答を待てない操作。",
-        "limits": "対象端末、利用環境、稼働時間の制約。"
+        "limits": "対象端末、利用環境、稼働時間の制約。",
+        "feasibility": "達成可能な水準に不確実性がある場合、測定条件、実測値、確認できた限界と未検証の範囲。"
       },
-      "kinds": {},
+      "kinds": {
+        "feasibility": "conditional"
+      },
       "out": "性能、使いやすさ、可用性、セキュリティ、運用・復旧について確認可能な基準を定める。"
     },
     {
@@ -285,12 +311,14 @@
         "flow": "検証したい利用場面。",
         "fn": "動作を確かめる機能と期待する結果。",
         "quality": "実測する指標と合格基準。",
-        "limits": "対象端末、OS、通信環境、検証に使える時間や費用。"
+        "limits": "対象端末、OS、通信環境、検証に使える時間や費用。",
+        "feasibility": "要件定義で確認した条件と結果を再利用し、方式の違いで追加検証が必要な点を絞る。"
       },
       "kinds": {
-        "existing": "conditional"
+        "existing": "conditional",
+        "feasibility": "decision"
       },
-      "out": "資料だけで実現性を判断できない場合は試作し、環境、手順、実測値、判定、対応できない条件を記録する。"
+      "out": "候補となる方式を同じ条件で試作・比較する。要件に対する実測値、失敗条件、復旧動作と実装上の制約を記録し、方式選定の根拠にする。"
     },
     {
       "id": "choice",

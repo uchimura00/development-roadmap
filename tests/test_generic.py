@@ -12,8 +12,8 @@ class GenericRoadmapTests(TestCase):
 
     def test_tasks_belong_to_one_phase_and_one_deliverable(self):
         model = self.model
-        self.assertEqual(len(model["nodes"]), 46)
-        self.assertEqual(len(self.tasks), 46)
+        self.assertEqual(len(model["nodes"]), 47)
+        self.assertEqual(len(self.tasks), 47)
         self.assertEqual(len(model["groups"]), 7)
         self.assertEqual(len(set(g["id"] for g in model["groups"])), 7)
         self.assertEqual(len(model["phases"]), len(model["rows"]))
@@ -53,6 +53,21 @@ class GenericRoadmapTests(TestCase):
         self.assertEqual(self.tasks["choice"]["kinds"]["existing"], "decision")
         self.assertEqual(self.tasks["choice"]["kinds"]["poc"], "decision")
         self.assertTrue({"fn", "existing", "choice", "state"} <= self.tasks["screens"]["refs"].keys())
+
+    def test_feasibility_can_precede_requirements_and_feed_design_trials(self):
+        early = self.tasks["feasibility"]
+        design = self.tasks["poc"]
+        self.assertEqual(early["name"], "要求の実現可能性を検証する")
+        self.assertEqual(self.model["phases"][early["p"]], "要件定義")
+        self.assertEqual(self.model["phases"][design["p"]], "基本設計")
+        records = next(g for g in self.model["groups"] if g["id"] == "testing")
+        self.assertTrue({"feasibility", "poc"} <= {key for row in records["rows"] for key in row})
+
+        prerequisites = {key for key in early["refs"] if early["kinds"].get(key, "base") == "base"}
+        self.assertEqual(prerequisites, {"flow", "limits"})
+        for key in ("rules", "fn", "quality"):
+            self.assertEqual(self.tasks[key]["kinds"]["feasibility"], "conditional")
+        self.assertEqual(design["kinds"]["feasibility"], "decision")
 
     def test_arrows_are_unique_references_and_all_tasks_feed_handover(self):
         arrows = self.model["arrows"]

@@ -6,7 +6,7 @@ from unittest import TestCase
 from unittest.mock import patch
 from datetime import datetime
 from scripts.export import STAGES, TASKS, STATUSES, export, validate
-from scripts.projects import aggregate, items
+from scripts.projects import add_merge_times, aggregate, items
 
 
 class SnapshotTests(TestCase):
@@ -120,3 +120,64 @@ class ProjectTests(TestCase):
         read.side_effect = [page(True), page(True)]
         with self.assertRaisesRegex(RuntimeError, "cursor"):
             list(items(self.first["board"]))
+
+
+class MergedPullTests(TestCase):
+    early = "2026-12-10T00:00:00Z"
+    late = "2026-12-11T00:00:00Z"
+
+    def page(self, nodes, cursor=None):
+        return {"nodes": nodes, "pageInfo": {"hasNextPage": bool(cursor), "endCursor": cursor}}
+
+    def pull(self, key="p", branch="main", repo="r", merged=True):
+        return {"id": key, "repository": {"id": repo}, "baseRefName": branch,
+                "mergedAt": self.late if merged else None}
+
+    def issue(self, number=7, closing=(), mentions=()):
+        return {"id": str(number), "number": number, "closedAt": self.early,
+                "repository": {"id": "r", "defaultBranchRef": {"name": "main"}},
+                "closing": self.page(closing),
+                "mentions": self.page([{"source": pr} for pr in mentions])}
+
+    @patch("scripts.projects.graphql")
+    def test_refs_only_affect_explicit_targets_and_keep_pr_text_private(self, query):
+        pr = self.pull()
+        cards = [card("fn", content=self.issue(7, mentions=[pr])),
+                 card("dev", content=self.issue(70, mentions=[pr])),
+                 card("wire", "In progress", content=self.issue(9, mentions=[pr]))]
+        query.return_value = {"nodes": [{"id": "p", "body": "PRIVATE #70\r\nRefs #7, #9\r\n"}]}
+        add_merge_times(cards)
+        query.assert_called_once()
+        self.assertEqual(query.call_args.kwargs["ids"], ["p"])
+        data = aggregate(cards, TASKS, STATUSES)
+        self.assertEqual(data["revisions"], dict(dict.fromkeys(STAGES, 0), dev=1, fn=2, wire=2))
+        self.assertEqual(data["counts"]["wire"], {"In progress": 1})
+        self.assertNotIn("PRIVATE", json.dumps(data))
+        self.assertNotIn(self.late, json.dumps(data))
+
+    @patch("scripts.projects.graphql")
+    def test_closing_merge_ignores_duplicates_other_bases_repos_and_unmerged(self, query):
+        pr = self.pull()
+        ignored = [self.pull(branch="feature"), self.pull(repo="other"), self.pull(merged=False)]
+        cards = [card("dev", content=self.issue(closing=[pr], mentions=[pr])),
+                 card("fn", content=self.issue(closing=ignored, mentions=ignored + [{}])),
+                 card("wire", content=self.issue(mentions=[pr]), isArchived=True)]
+        add_merge_times(cards)
+        query.assert_not_called()
+        self.assertEqual(cards[0]["content"]["merges"], [self.late])
+        self.assertEqual(aggregate(cards, TASKS, STATUSES)["revisions"]["fn"], 1)
+        cards[1]["content"]["lastEditedAt"] = "2026-12-12T00:00:00Z"
+        self.assertEqual(aggregate(cards, TASKS, STATUSES)["revisions"]["fn"], 2)
+
+    @patch("scripts.projects.graphql")
+    def test_ref_pagination_and_no_silent_loss_of_history(self, query):
+        issue = self.issue()
+        issue["mentions"] = self.page([], "next")
+        query.side_effect = [{"node": {"page": self.page([{"source": self.pull()}])}},
+                             {"nodes": [{"id": "p", "body": "Refs #7"}]}]
+        add_merge_times([card(content=issue)])
+        self.assertEqual(issue["merges"], [self.late])
+        self.assertEqual(query.call_args_list[0].kwargs, {"id": "7", "cursor": "next"})
+        query.side_effect = [{"node": {"page": issue["mentions"]}}]
+        with self.assertRaisesRegex(RuntimeError, "cursor"):
+            add_merge_times([card(content=issue)])

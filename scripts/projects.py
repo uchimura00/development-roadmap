@@ -1,4 +1,4 @@
-"""Read configured Projects without retrieving titles, bodies or assignees."""
+"""Read Project metadata and explicit PR references without fetching Issue text."""
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 import json
@@ -6,6 +6,18 @@ import re
 import subprocess
 
 BOARD = r"https://github\.com/(users|orgs)/([a-zA-Z0-9-]+)/projects/([1-9][0-9]*)/?"
+LINKS = {
+    "closing": """closedByPullRequestsReferences(first: 50, includeClosedPrs: true, after: CURSOR) {
+        pageInfo { hasNextPage endCursor }
+        nodes { id mergedAt baseRefName repository { id } }
+    }""",
+    "mentions": """timelineItems(first: 50, itemTypes: [CROSS_REFERENCED_EVENT], after: CURSOR) {
+        pageInfo { hasNextPage endCursor }
+        nodes { ... on CrossReferencedEvent {
+            source { ... on PullRequest { id mergedAt baseRefName repository { id } } }
+        } }
+    }""",
+}
 QUERY = """
 query($owner: String!, $number: Int!, $after: String) {
   owner: OWNER_TYPE(login: $owner) {
@@ -15,7 +27,11 @@ query($owner: String!, $number: Int!, $after: String) {
         nodes {
           isArchived
           type
-          content { ... on Issue { lastEditedAt closedAt } }
+          content { ... on Issue {
+            id number lastEditedAt closedAt
+            repository { id defaultBranchRef { name } }
+            LINKS
+          } }
           status: fieldValueByName(name: "Status") {
             ... on ProjectV2ItemFieldSingleSelectValue { name updatedAt }
           }
@@ -27,7 +43,79 @@ query($owner: String!, $number: Int!, $after: String) {
     }
   }
 }
-"""
+""".replace("LINKS", "\n".join(f"{k}: {v}" for k, v in LINKS.items()).replace("CURSOR", "null"))
+
+
+def graphql(query, **variables):
+    request = json.dumps({"query": query, "variables": variables}).encode()
+    result = subprocess.run(["gh", "api", "graphql", "--input", "-"], input=request, capture_output=True)
+    if result.returncode:
+        raise RuntimeError("PR lookup failed. Check access to linked pull requests.")
+    response = json.loads(result.stdout)
+    if response.get("errors") or not response.get("data"):
+        raise RuntimeError("Incomplete PR lookup")
+    return response["data"]
+
+
+def links(issue, kind):
+    page = issue[kind]
+    cursor = None
+    while True:
+        yield from page["nodes"]
+        info = page["pageInfo"]
+        if not info["hasNextPage"]:
+            return
+        if not info["endCursor"] or info["endCursor"] == cursor:
+            raise RuntimeError("Invalid PR pagination cursor")
+        cursor = info["endCursor"]
+        query = """query($id: ID!, $cursor: String!) {
+          node(id: $id) { ... on Issue { page: CONNECTION } }
+        }""".replace("CONNECTION", LINKS[kind].replace("CURSOR", "$cursor"))
+        page = graphql(query, id=issue["id"], cursor=cursor)["node"]["page"]
+
+
+def merged_pulls(issue, kind):
+    repo = issue["repository"]
+    branch = (repo["defaultBranchRef"] or {}).get("name")
+    for link in links(issue, kind):
+        pr = link if kind == "closing" else (link or {}).get("source")
+        if (pr and branch and pr.get("mergedAt") and pr["baseRefName"] == branch
+                and pr["repository"]["id"] == repo["id"]):
+            yield pr
+
+
+def explicit_refs(ids):
+    # GitHub also emits cross-references for incidental mentions in comments.
+    # Read only candidate PR descriptions in memory, retaining just Refs numbers.
+    query = "query($ids: [ID!]!) { nodes(ids: $ids) { ... on PullRequest { id body } } }"
+    refs = {}
+    for start in range(0, len(ids), 50):
+        for pr in graphql(query, ids=ids[start:start + 50])["nodes"]:
+            if not pr:
+                raise RuntimeError("Inaccessible referenced PR")
+            lines = re.findall(r"(?im)^[ \t]*refs\b[ \t]*:?[ \t]+(#[0-9]+(?:[ ,\t]+#[0-9]+)*)", pr["body"])
+            refs[pr["id"]] = {int(n) for line in lines for n in re.findall(r"#([0-9]+)", line)}
+    return refs
+
+
+def add_merge_times(cards):
+    candidates = defaultdict(list)
+    for card in cards:
+        if not card or card.get("type") != "ISSUE" or card["isArchived"] or not card["task"]:
+            continue
+        issue = card.get("content")
+        if not issue:
+            continue
+        closing = {pr["id"]: pr["mergedAt"] for pr in merged_pulls(issue, "closing")}
+        issue["merges"] = list(closing.values())
+        for pr in merged_pulls(issue, "mentions"):
+            if pr["id"] not in closing:
+                candidates[pr["id"]].append((issue, pr["mergedAt"]))
+    refs = explicit_refs(list(candidates))
+    for pr_id, targets in candidates.items():
+        for issue, merged in targets:
+            if issue["number"] in refs[pr_id]:
+                issue["merges"].append(merged)
 
 
 def items(board):
@@ -47,6 +135,7 @@ def items(board):
         if data.get("errors") or not project:
             raise RuntimeError("Project unavailable. Check the board and PROJECT_READ_TOKEN.")
         page = project["items"]
+        add_merge_times(page["nodes"])
         yield from page["nodes"]
         info = page["pageInfo"]
         if not info["hasNextPage"]:
@@ -59,7 +148,7 @@ def items(board):
 def latest_change(item):
     issue = item.get("content") or {}
     events = (issue.get("lastEditedAt"), issue.get("closedAt"),
-              (item["status"] or {}).get("updatedAt"))
+              (item["status"] or {}).get("updatedAt"), *issue.get("merges", []))
     return max((datetime.fromisoformat(s.replace("Z", "+00:00")) for s in events if s),
                default=None)
 

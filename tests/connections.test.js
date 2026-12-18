@@ -72,3 +72,25 @@ test("arrows start and end on the correct task borders in narrow and wide layout
     }
   }
 });
+
+const {taskRole}=require("../public/model.js");
+test("task highlights distinguish sources, destinations and mutual links",()=>{
+  const both=new Set();
+  for(const [id,n] of tasks){
+    assert.equal(taskRole(n,id),"current");
+    for(const [other,t] of tasks){
+      if(other===id)continue;
+      const source=other in n.refs,target=id in t.refs;
+      const expected=source&&target?"both":source?"source":target?"target":"";
+      if(expected==="both")both.add(id);
+      assert.equal(taskRole(n,other),expected,id+" / "+other);
+    }
+  }
+  assert.ok(both.size);
+});
+test("clearing selection removes every task highlight and restores the main arrows",()=>{
+  for(const id of tasks.keys())assert.equal(taskRole(null,id),"");
+  const edges=visibleEdges(tasks,arrows,null);
+  assert.ok(edges.every(e=>!e.linked));
+  assert.deepEqual(edges,visibleEdges(tasks,arrows));
+});

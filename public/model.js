@@ -52,6 +52,15 @@ function projectFor(projects,id){
   return projects.find(p=>p.id===id);
 }
 
+function taskRole(selected,id){
+  if(!selected)return "";
+  if(selected.id===id)return "current";
+  const source=Object.hasOwn(selected.refs,id);
+  const target=selected.uses.includes(id);
+  if(source&&target)return "both";
+  return source?"source":target?"target":"";
+}
+
 function summarize(counts){
   const total=Object.values(counts).reduce((sum,count)=>sum+count,0);
   if(!total)return "empty";
@@ -69,4 +78,4 @@ function applyProgress(nodes,progress){
   for(const n of nodes.values())n.checks=reviewReasons(n,nodes);
 }
 
-if (typeof module !== "undefined") module.exports = {reviewReasons,relationshipGroups,indexGroups,projectFor,applyProgress};
+if (typeof module !== "undefined") module.exports = {taskRole,reviewReasons,relationshipGroups,indexGroups,projectFor,applyProgress};

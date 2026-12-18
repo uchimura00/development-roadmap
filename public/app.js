@@ -14,7 +14,7 @@ const palette = {
   "In review":["review","◈","レビュー中"],Ready:["ready","◇","着手可"],
   Backlog:["backlog","○","未着手"],Unknown:["unknown","?","状態未設定"],empty:["empty","–","Issueなし"]
 };
-let nodes, phases, selected, rows, groups, byTask, arrows, mode = "graph";
+let nodes, phases, selected=null, rows, groups, byTask, arrows, mode = "graph";
 const labels = {graph:"visual", focus:"relations", list:"table"};
 const step = i => String(i+1).padStart(2,"0");
 function add(parent,tag,cls,txt){
@@ -42,6 +42,7 @@ function warning(parent,n) {
 function statusLine(parent,n,compact=false){
   const b=add(parent,"button","line "+palette[n.status][0],n.name);
   b.dataset.key=n.id;
+  if(!compact)add(b,"span","roleLabel","");
   if(!compact)badge(b,n.status,n.total>1?" · "+(n.counts.Done||0)+"/"+n.total:"");
   warning(b,n);
   b.onclick=()=>inspect(n.id,true);
@@ -63,8 +64,7 @@ function counters(){
     const totals=aggregate(group),total=sum(Object.values(totals));
     const block=add($("phases"),"button","phase p"+i,""),line=add(block,"span","info",p);
     block.onclick=()=>{
-      if(mode==="focus")switchMode("graph");
-      document.querySelector(".detail").classList.remove("open");
+      clearSelection();
       $(mode+"-"+i).scrollIntoView({block:"start"});
     };
     add(line,"span","minor",tracked?(total?(totals.Done||0)+"/"+total:"—"):group.length+"件");
@@ -153,6 +153,14 @@ function checks(area,n){
 function details(){
   const n=nodes.get(selected),area=$("selection");
   area.replaceChildren();
+  $("close").hidden=!n;
+  $("focus").disabled=!n;
+  if(!n){
+    $("relations").replaceChildren();
+    add(area,"h2","","タスクの詳細");
+    add(area,"p","","タスクを選ぶと、参照元と利用先を確認できます。");
+    return;
+  }
   add(area,"div","phaseName p"+n.p,phases[n.p]+"　/　"+byTask.get(n.id).name);
   add(area,"h2","",n.name);
   const numbers=add(area,"div","counts","");
@@ -184,12 +192,18 @@ function details(){
     relationships(area,n);relationships(area,n,true);
   }
 }
+const roleNames={current:"選択中",source:"参照元",target:"利用先",both:"参照元・利用先"};
 function highlight(){
   const n=nodes.get(selected);
+  $("bands").classList.toggle("hasSelection",Boolean(n));
   document.querySelectorAll("[data-key]").forEach(button=>{
     const id=button.dataset.key;
     button.setAttribute("aria-pressed",String(id===selected));
-    button.classList.toggle("related",n.uses.includes(id)||Object.hasOwn(n.refs,id));
+    const role=taskRole(n,id);
+    if(role)button.dataset.role=role;
+    else delete button.dataset.role;
+    const label=button.querySelector(".roleLabel");
+    if(label)label.textContent=roleNames[role]||"";
   });
   for(const path of svg.querySelectorAll("path[data-source]")){
     path.classList.toggle("linked",[path.dataset.source,path.dataset.target].includes(selected));
@@ -199,6 +213,28 @@ const mobile=()=>matchMedia("(max-width:940px)").matches;
 function locate(){
   const target=$(labels[mode]).querySelector('[aria-pressed="true"]');
   if(target)target.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+function clearSelection(restoreFocus=false){
+  if(!selected)return;
+  const previous=selected;
+  selected=null;
+  document.querySelector(".detail").classList.remove("open");
+  if(mode==="focus")switchMode("graph");
+  else{
+    details();
+    if(mode==="graph")draw();
+    else highlight();
+  }
+  if(restoreFocus)$(labels[mode]).querySelector('[data-key="'+previous+'"]')?.focus({preventScroll:true});
+}
+function keepTaskVisible(detail){
+  const target=$(labels[mode]).querySelector('[aria-pressed="true"]');
+  if(!target)return;
+  const rect=target.getBoundingClientRect();
+  const available=detail.getBoundingClientRect().top;
+  if(rect.top<16||rect.bottom>available-12){
+    window.scrollBy(0,rect.top-Math.max(16,(available-rect.height)/2));
+  }
 }
 function inspect(id,jump=false){
   selected=id;
@@ -213,7 +249,10 @@ function inspect(id,jump=false){
   }else{
     if(jump)locate();
     detail.classList.add("open");
-    if(mobile())$("close").focus({preventScroll:true});
+    if(mobile()){
+      keepTaskVisible(detail);
+      $("close").focus({preventScroll:true});
+    }
   }
 }
 function switchMode(next){
@@ -233,6 +272,7 @@ function renderTask(row,n){
   const b=add(row,"button","node "+(tracked?palette[n.status][0]:"general"),"");
   b.dataset.key=n.id;
   b.id="node-"+n.id;
+  add(b,"span","roleLabel","");
   add(b,"span","deliverable",byTask.get(n.id).name);
   add(b,"span","name",n.name);
   if(tracked){
@@ -310,9 +350,6 @@ function renderProgress(progress,message,error=false){
   configureView();
   $("updated").classList.toggle("error",error);
   $("updated").textContent=message;
-  if(!nodes.has(selected)){
-    selected=[...nodes.values()].find(n=>n.status==="In progress")?.id||nodes.keys().next().value;
-  }
   counters();workList();renderBands();details();draw();highlight();
   if(key)$(labels[mode]).querySelector('[data-key="'+key+'"]')?.focus({preventScroll:true});
   sidebar.scrollTop=sideTop;
@@ -370,12 +407,16 @@ async function loadData(){
   await refresh();
   setInterval(()=>{if(profile)refresh()},5*60*1000);
 }
-for(const button of Object.keys(labels))$(button).onclick=()=>{if(selected)switchMode(button)};
-$("close").onclick=()=>{
-  document.querySelector(".detail").classList.remove("open");
-  $(labels[mode]).querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
-};
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mobile())$("close").click()});
+for(const button of Object.keys(labels))$(button).onclick=()=>{if(nodes)switchMode(button)};
+$("close").onclick=()=>clearSelection(true);
+document.addEventListener("click",event=>{
+  if(!selected||event.target.closest("button,a,select,label,summary,.current"))return;
+  if(!window.getSelection()?.isCollapsed)return;
+  clearSelection();
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&!event.defaultPrevented&&event.target.tagName!=="SELECT")clearSelection(true);
+});
 for(const kind of Object.keys(kinds))relationLabel($("guide"),kind);
 new ResizeObserver(draw).observe($("bands"));
 loadData().catch(()=>{

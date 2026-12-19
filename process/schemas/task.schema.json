@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://development-roadmap.example/schemas/v1/task.schema.json",
+  "title": "汎用タスク",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id", "name", "phase", "deliverables", "applicability", "purpose",
+    "decisions", "excludedDecisions", "outputs", "completionCriteria", "reviewCriteria"
+  ],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/taskId" },
+    "name": { "$ref": "common.schema.json#/$defs/text" },
+    "phase": {
+      "description": "M 系の工程横断タスクだけ null にする。",
+      "oneOf": [
+        { "$ref": "common.schema.json#/$defs/phaseId" },
+        { "type": "null" }
+      ]
+    },
+    "deliverables": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "common.schema.json#/$defs/deliverableId" }
+    },
+    "applicability": { "enum": ["required", "conditional", "on-event"] },
+    "when": {
+      "$ref": "common.schema.json#/$defs/text",
+      "description": "適用する条件、または作業が発生するきっかけ。"
+    },
+    "purpose": { "$ref": "common.schema.json#/$defs/text" },
+    "inputs": {
+      "$ref": "common.schema.json#/$defs/nonEmptyTexts",
+      "description": "調査対象や契約条件など、依存先のIDだけでは示せない入力。"
+    },
+    "decisions": { "$ref": "common.schema.json#/$defs/nonEmptyTexts" },
+    "excludedDecisions": { "$ref": "common.schema.json#/$defs/texts" },
+    "outputs": { "$ref": "common.schema.json#/$defs/nonEmptyTexts" },
+    "completionCriteria": { "$ref": "common.schema.json#/$defs/nonEmptyTexts" },
+    "reviewCriteria": { "$ref": "common.schema.json#/$defs/nonEmptyTexts" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "id": { "type": "string", "pattern": "^M" } } },
+      "then": { "properties": { "phase": { "type": "null" } } },
+      "else": { "properties": { "phase": { "$ref": "common.schema.json#/$defs/phaseId" } } }
+    },
+    {
+      "if": { "properties": { "applicability": { "const": "required" } } },
+      "then": { "properties": { "when": false } },
+      "else": { "required": ["when"] }
+    }
+  ]
+}

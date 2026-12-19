@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://development-roadmap.example/schemas/v1/dependency.schema.json",
+  "title": "タスク・工程完了判定の間の依存関係",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["from", "to", "timing", "applicability", "scope", "reason"],
+  "properties": {
+    "from": { "$ref": "common.schema.json#/$defs/nodeId" },
+    "to": { "$ref": "common.schema.json#/$defs/nodeId" },
+    "timing": { "enum": ["start", "finalize", "reference"] },
+    "applicability": { "enum": ["required", "conditional"] },
+    "when": { "$ref": "common.schema.json#/$defs/text" },
+    "scope": { "enum": ["project", "affected-requirements", "release"] },
+    "requiredState": {
+      "description": "参照する情報の状態。カンバンの作業ステータスとは別に扱う。",
+      "enum": ["draft", "confirmed", "verified"]
+    },
+    "requiredOutcome": {
+      "description": "supports は対象要求の観測項目、条件、環境が一致する肯定的な根拠を要求する。approved は明示的な承認を要求する。",
+      "enum": ["supports", "approved"]
+    },
+    "versionPolicy": { "enum": ["same-build", "reviewed-revision"] },
+    "reason": { "$ref": "common.schema.json#/$defs/text" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "applicability": { "const": "required" } } },
+      "then": { "properties": { "when": false } },
+      "else": { "required": ["when"] }
+    },
+    {
+      "if": { "properties": { "timing": { "const": "reference" } } },
+      "then": { "properties": { "requiredState": false, "requiredOutcome": false, "versionPolicy": false } },
+      "else": {
+        "required": ["requiredState"],
+        "if": { "properties": { "scope": { "const": "release" } } },
+        "then": {
+          "required": ["versionPolicy"],
+          "properties": { "versionPolicy": { "const": "same-build" } }
+        },
+        "else": { "properties": { "versionPolicy": { "const": "reviewed-revision" } } }
+      }
+    },
+    {
+      "if": { "properties": { "timing": { "const": "finalize" } } },
+      "then": { "properties": { "requiredState": { "enum": ["confirmed", "verified"] } } }
+    },
+    {
+      "if": { "required": ["requiredState"], "properties": { "requiredState": { "const": "verified" } } },
+      "then": {
+        "required": ["requiredOutcome"],
+        "properties": { "requiredOutcome": { "const": "supports" } }
+      },
+      "else": { "properties": { "requiredOutcome": { "const": "approved" } } }
+    },
+    {
+      "if": { "required": ["requiredOutcome"], "properties": { "requiredOutcome": { "const": "approved" } } },
+      "then": { "properties": { "requiredState": { "const": "confirmed" } } }
+    }
+  ]
+}

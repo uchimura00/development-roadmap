@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://development-roadmap.example/schemas/v1/gate.schema.json",
+  "title": "工程完了判定",
+  "description": "所属工程は phase.gate から特定する。必要な参照元とタイミングは dependencies で定義する。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "completionCriteria", "approvalRequired"],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/gateId" },
+    "name": { "$ref": "common.schema.json#/$defs/text" },
+    "completionCriteria": { "$ref": "common.schema.json#/$defs/nonEmptyTexts" },
+    "approvalRequired": { "type": "boolean" }
+  }
+}

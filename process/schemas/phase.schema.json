@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://development-roadmap.example/schemas/v1/phase.schema.json",
+  "title": "工程",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "purpose", "inputs", "decisions", "deferredDecisions", "gate"],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/phaseId" },
+    "name": { "$ref": "common.schema.json#/$defs/text" },
+    "purpose": { "$ref": "common.schema.json#/$defs/text" },
+    "inputs": { "$ref": "common.schema.json#/$defs/nonEmptyTexts" },
+    "decisions": { "$ref": "common.schema.json#/$defs/nonEmptyTexts" },
+    "deferredDecisions": { "$ref": "common.schema.json#/$defs/texts" },
+    "gate": { "$ref": "common.schema.json#/$defs/gateId" }
+  }
+}

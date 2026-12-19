@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://development-roadmap.example/schemas/v1/project.schema.json",
+  "title": "共通定義を参照するプロジェクトの設定",
+  "description": "共通定義の版、成果物の参照先、適用判断を管理する。既存のGitHub連携設定も同居できる。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["project", "processVersion", "documents", "applicability"],
+  "properties": {
+    "project": { "$ref": "common.schema.json#/$defs/text" },
+    "processVersion": { "$ref": "common.schema.json#/$defs/version" },
+    "documents": {
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/deliverableId" },
+      "additionalProperties": { "$ref": "common.schema.json#/$defs/text" }
+    },
+    "applicability": {
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/taskId" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["state"],
+        "properties": {
+          "state": { "enum": ["undecided", "applicable", "not-applicable"] },
+          "reason": { "$ref": "common.schema.json#/$defs/text" }
+        },
+        "if": { "properties": { "state": { "enum": ["applicable", "not-applicable"] } } },
+        "then": { "properties": { "reason": true }, "required": ["reason"] }
+      }
+    },
+    "repository": { "$ref": "common.schema.json#/$defs/text" },
+    "id": { "$ref": "common.schema.json#/$defs/text" },
+    "stagesFile": { "$ref": "common.schema.json#/$defs/text" },
+    "fields": { "$ref": "#/$defs/optionMap" },
+    "statuses": { "$ref": "#/$defs/optionMap" }
+  },
+  "$defs": {
+    "optionMap": {
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/text" },
+      "additionalProperties": { "$ref": "common.schema.json#/$defs/text" }
+    }
+  }
+}

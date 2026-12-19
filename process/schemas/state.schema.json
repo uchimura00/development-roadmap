@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://development-roadmap.example/schemas/v1/state.schema.json",
+  "title": "案件の判定時点の記録",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["project", "processVersion", "nodes"],
+  "properties": {
+    "project": { "$ref": "common.schema.json#/$defs/text" },
+    "processVersion": { "$ref": "common.schema.json#/$defs/version" },
+    "build": { "$ref": "common.schema.json#/$defs/text" },
+    "nodes": { "$ref": "#/$defs/nodes" },
+    "dependencies": { "$ref": "#/$defs/dependencies" },
+    "requirements": {
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/text" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "nodes": { "$ref": "#/$defs/nodes" },
+          "dependencies": { "$ref": "#/$defs/dependencies" }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "revision", "requirement", "observation", "condition", "environment", "result"],
+        "properties": {
+          "source": { "$ref": "common.schema.json#/$defs/nodeId" },
+          "revision": { "$ref": "common.schema.json#/$defs/text" },
+          "requirement": { "$ref": "common.schema.json#/$defs/text" },
+          "observation": { "$ref": "common.schema.json#/$defs/text" },
+          "condition": { "$ref": "common.schema.json#/$defs/text" },
+          "environment": { "$ref": "common.schema.json#/$defs/text" },
+          "result": { "enum": ["supports", "refutes", "inconclusive"] }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nodes": {
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/nodeId" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["state"],
+        "properties": {
+          "state": { "enum": ["draft", "confirmed"] },
+          "criteriaMet": { "type": "boolean" },
+          "revision": { "$ref": "common.schema.json#/$defs/text" },
+          "build": { "$ref": "common.schema.json#/$defs/text" },
+          "decision": { "enum": ["approved", "rejected", "pending"] },
+          "events": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "target", "version", "resolved"],
+              "properties": {
+                "id": { "$ref": "common.schema.json#/$defs/text" },
+                "target": { "$ref": "common.schema.json#/$defs/text" },
+                "version": { "$ref": "common.schema.json#/$defs/text" },
+                "resolved": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "dependencies": {
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/text" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "applicability": { "enum": ["applicable", "not-applicable", "undecided"] },
+          "reason": { "$ref": "common.schema.json#/$defs/text" },
+          "reviewedRevision": { "$ref": "common.schema.json#/$defs/text" },
+          "checks": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["observation", "condition", "environment"],
+              "properties": {
+                "observation": { "$ref": "common.schema.json#/$defs/text" },
+                "condition": { "$ref": "common.schema.json#/$defs/text" },
+                "environment": { "$ref": "common.schema.json#/$defs/text" }
+              }
+            }
+          }
+        },
+        "if": {
+          "required": ["applicability"],
+          "properties": { "applicability": { "enum": ["applicable", "not-applicable"] } }
+        },
+        "then": { "properties": { "reason": true }, "required": ["reason"] }
+      }
+    }
+  }
+}

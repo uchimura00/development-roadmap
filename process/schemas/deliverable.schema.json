@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://development-roadmap.example/schemas/v1/deliverable.schema.json",
+  "title": "成果物",
+  "description": "複数工程で更新できる論理的な単位。sections は推奨する構成要素で、保存場所は案件側で指定する。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "purpose", "audience", "sections", "excludedContents", "qualityCriteria"],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/deliverableId" },
+    "name": { "$ref": "common.schema.json#/$defs/text" },
+    "purpose": { "$ref": "common.schema.json#/$defs/text" },
+    "audience": { "$ref": "common.schema.json#/$defs/nonEmptyTexts" },
+    "sections": { "$ref": "common.schema.json#/$defs/nonEmptyTexts" },
+    "excludedContents": { "$ref": "common.schema.json#/$defs/texts" },
+    "qualityCriteria": { "$ref": "common.schema.json#/$defs/nonEmptyTexts" }
+  }
+}

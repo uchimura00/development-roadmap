@@ -35,6 +35,9 @@ query($owner: String!, $number: Int!, $after: String) {
           status: fieldValueByName(name: "Status") {
             ... on ProjectV2ItemFieldSingleSelectValue { name updatedAt }
           }
+          gate: fieldValueByName(name: "工程判定") {
+            ... on ProjectV2ItemFieldSingleSelectValue { name }
+          }
           task: fieldValueByName(name: "タスク") {
             ... on ProjectV2ItemFieldSingleSelectValue { name }
           }
@@ -98,10 +101,16 @@ def explicit_refs(ids):
     return refs
 
 
+def assignment(card):
+    if card.get("task") and card.get("gate"):
+        raise ValueError("Set either タスク or 工程判定, not both.")
+    return card.get("task") or card.get("gate")
+
+
 def add_merge_times(cards):
     candidates = defaultdict(list)
     for card in cards:
-        if not card or card.get("type") != "ISSUE" or card["isArchived"] or not card["task"]:
+        if not card or card.get("type") != "ISSUE" or card["isArchived"] or not assignment(card):
             continue
         issue = card.get("content")
         if not issue:
@@ -159,9 +168,11 @@ def aggregate(cards, tasks, statuses, baseline=None):
     for item in cards:
         if not item or item.get("type") == "REDACTED":
             raise RuntimeError("Project contains inaccessible items. Check private repository access.")
-        if item["isArchived"] or not item["task"]:
+        if item["isArchived"] or not assignment(item):
             continue
-        task = tasks.get(item["task"]["name"])
+        task = tasks.get(assignment(item)["name"])
+        if task and task.startswith("G") != bool(item.get("gate")):
+            raise ValueError("Task and gate fields are reversed.")
         if not task:
             raise ValueError("Unknown task. Check the タスク options against generic.json.")
         status = (item["status"] or {}).get("name")

@@ -15,7 +15,7 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,3vw,30px);letter-spacing:.03em}h2{fo
 #updated,.note,footer,#ratio,.minor{font-size:13px;color:var(--muted)}
 #updated.error{color:var(--phase)}
 #ratio strong{font-size:32px;font-variant-numeric:tabular-nums;color:var(--accent);margin-left:12px}
-#phases{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-bottom:18px}
+#phases{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px;margin-bottom:18px}
 .phase{font-size:14px}.phase .info{gap:4px}.minor{font-variant-numeric:tabular-nums}
 .track{display:flex;background:var(--bg);border-radius:5px;height:4px;overflow:hidden;margin-top:8px}
 .track span{background:var(--tone)}
@@ -50,6 +50,14 @@ button:focus-visible,a:focus-visible,.node:focus-visible{outline:2px solid var(-
 .reading strong{color:white;font-weight:600}
 .diagramTools{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-bottom:16px;border-top:1px solid var(--rule);padding-top:14px}
 .guide{display:flex;gap:7px 18px;flex-wrap:wrap}
+.start{--relation:#a7cdff}
+#version{color:var(--accent);white-space:nowrap}
+.node.gate{border-style:double;border-width:3px;min-height:0}
+.node.gate .deliverable{font-weight:600}
+.criteria{margin:12px 0;font-size:14px;line-height:1.65}
+.criteria ul{padding-left:20px}
+.criteria li+li{margin-top:6px}
+.ref small{white-space:pre-line}
 .base{--relation:#7ebaff}
 .conditional{--relation:#b6c9e1}
 .decision{--relation:#53dbe9}

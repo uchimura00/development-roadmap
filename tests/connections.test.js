@@ -4,10 +4,10 @@ const {routeEdges,visibleEdges}=require("../public/connections.js");
 const {nodes,arrows,rows}=require("../public/generic.json");
 const tasks=new Map(nodes.map(n=>[n.id,{...n,uses:nodes.filter(t=>n.id in t.refs).map(t=>t.id)}]));
 
-test("the overview connects all tasks directly across and within phases",()=>{
+test("the overview includes every node with an actual dependency",()=>{
   const edges=visibleEdges(tasks,arrows);
   const links=new Set(edges.map(e=>e.source+":"+e.target));
-  assert.deepEqual(new Set(edges.flatMap(e=>[e.source,e.target])),new Set(tasks.keys()));
+  assert.deepEqual(new Set(edges.flatMap(e=>[e.source,e.target])),new Set([...tasks.values()].filter(n=>n.uses.length||Object.keys(n.refs).length).map(n=>n.id)));
   assert.equal(links.size,edges.length);
   for(const [a,b] of arrows){
     assert.ok(links.has(a+":"+b)||tasks.get(b).kinds[a]==="mutual"&&links.has(b+":"+a),a+" -> "+b);

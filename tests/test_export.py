@@ -11,25 +11,25 @@ from scripts.projects import add_merge_times, aggregate, items
 
 class SnapshotTests(TestCase):
     def test_only_aggregate_counts(self):
-        data = {"updated": "2026-12-17T00:00:00+00:00", "counts": {"wire": {"Done": 2}}}
+        data = {"updated": "2026-12-17T00:00:00+00:00", "counts": {"B12": {"Done": 2}}}
         self.assertEqual(validate(data), data)
         with self.assertRaises(ValueError):
             validate(dict(data, title="private"))
-        for counts in [{}, {"other": {"Done": 1}}, {"wire": {"title": 1}}, {"wire": []},
-                       {"wire": {"Ready": "private"}}, {"wire": {"Done": -1}}]:
+        for counts in [{}, {"other": {"Done": 1}}, {"B12": {"title": 1}}, {"B12": []},
+                       {"B12": {"Ready": "private"}}, {"B12": {"Done": -1}}]:
             with self.assertRaises(ValueError):
                 validate(dict(data, counts=counts))
 
     def test_revisions_are_only_order_numbers(self):
-        data = {"updated": "2026-12-17T01:00:00+00:00", "counts": {"wire": {"Done": 1}}}
-        validate(dict(data, revisions={"wire": 1, "choice": 0}))
-        for invalid in ({"wire": True}, {"other": 1}, {"wire": -1},
-                        {"wire": "sensitive"}, {"wire": len(STAGES) + 1}):
+        data = {"updated": "2026-12-17T01:00:00+00:00", "counts": {"B12": {"Done": 1}}}
+        validate(dict(data, revisions={"B12": 1, "B03": 0}))
+        for invalid in ({"B12": True}, {"other": 1}, {"B12": -1},
+                        {"B12": "sensitive"}, {"B12": len(STAGES) + 1}):
             with self.assertRaises(ValueError):
                 validate(dict(data, revisions=invalid))
 
 
-def card(task="dev", status="Done", **changes):
+def card(task="I02", status="Done", **changes):
     name = next(name for name, key in TASKS.items() if key == task)
     return dict({"type": "ISSUE", "task": {"name": name}, "isArchived": False,
                  "status": {"name": status}}, **changes)
@@ -54,7 +54,7 @@ class ProjectTests(TestCase):
         read.return_value = [card(status="Todo"), card(status="Ready")]
         self.publish(self.first)
         data = json.loads((self.public / self.first["progress"]).read_text())
-        self.assertEqual(data["counts"], {"dev": {"Ready": 2}})
+        self.assertEqual(data["counts"], {"I02": {"Ready": 2}})
 
     @patch("scripts.export.items")
     def test_separate_projects_use_the_same_generic_task_ids(self, read):
@@ -62,7 +62,7 @@ class ProjectTests(TestCase):
         self.publish(self.first, self.second)
         for project, expected in [(self.first, {"Done": 3}), (self.second, {"Ready": 2})]:
             data = json.loads((self.public / project["progress"]).read_text())
-            self.assertEqual(data["counts"], {"dev": expected})
+            self.assertEqual(data["counts"], {"I02": expected})
 
     @patch("scripts.export.items")
     def test_inaccessible_project_prevents_partial_export(self, read):
@@ -87,20 +87,29 @@ class ProjectTests(TestCase):
             self.publish(self.first)
         read.assert_not_called()
 
+    def test_gate_is_counted_once_and_ambiguous_cards_fail(self):
+        gate = card("G01")["task"]
+        records = [dict(card(), task=None, gate=gate), card("I02")]
+        totals = aggregate(records, TASKS, STATUSES)
+        self.assertEqual(totals["counts"], {"G01": {"Done": 1}, "I02": {"Done": 1}})
+        for invalid in [dict(card(), gate=gate), card("G01"), dict(card(), task=None, gate=card()["task"])]:
+            with self.assertRaises(ValueError):
+                aggregate([invalid], TASKS, STATUSES)
+
     def test_only_aggregate_counts_and_relative_order(self):
         before = "2026-12-10T00:00:00Z"
         after = "2026-12-11T00:00:00Z"
         cards = [card(isArchived=True), dict(card(), task=None), card(content={"lastEditedAt": before}),
-                 card("fn", content={"closedAt": after, "body":"PRIVATE"}),
-                 card("fn", status="Ready"), card("wire", status="other"),
-                 dict(card("api"), status=None), dict(card("data"), status={"name":"Done", "updatedAt": after})]
+                 card("R05", content={"closedAt": after, "body":"PRIVATE"}),
+                 card("R05", status="Ready"), card("B12", status="other"),
+                 dict(card("B10"), status=None), dict(card("R07"), status={"name":"Done", "updatedAt": after})]
         data = aggregate(cards, TASKS, STATUSES, datetime.fromisoformat("2026-12-10T12:00:00+00:00"))
-        self.assertEqual(data["counts"], {"dev":{"Done":1}, "fn":{"Ready":1,"Done":1},
-                                           "wire":{"Unknown":1}, "api":{"Unknown":1}, "data":{"Done":1}})
-        self.assertEqual(data["revisions"], dict(dict.fromkeys(STAGES, 0), fn=1, data=1))
+        self.assertEqual(data["counts"], {"I02":{"Done":1}, "R05":{"Ready":1,"Done":1},
+                                           "B12":{"Unknown":1}, "B10":{"Unknown":1}, "R07":{"Done":1}})
+        self.assertEqual(data["revisions"], dict(dict.fromkeys(STAGES, 0), R05=1, R07=1))
         self.assertNotIn("PRIVATE", json.dumps(data))
         self.assertNotIn(after, json.dumps(data))
-        self.assertEqual(aggregate(cards, TASKS, STATUSES)["revisions"]["fn"], 2)
+        self.assertEqual(aggregate(cards, TASKS, STATUSES)["revisions"]["R05"], 2)
 
     @patch("scripts.projects.subprocess.run")
     def test_pagination_and_query_scope(self, read):
@@ -142,16 +151,16 @@ class MergedPullTests(TestCase):
     @patch("scripts.projects.graphql")
     def test_refs_only_affect_explicit_targets_and_keep_pr_text_private(self, query):
         pr = self.pull()
-        cards = [card("fn", content=self.issue(7, mentions=[pr])),
-                 card("dev", content=self.issue(70, mentions=[pr])),
-                 card("wire", "In progress", content=self.issue(9, mentions=[pr]))]
+        cards = [card("R05", content=self.issue(7, mentions=[pr])),
+                 card("I02", content=self.issue(70, mentions=[pr])),
+                 card("B12", "In progress", content=self.issue(9, mentions=[pr]))]
         query.return_value = {"nodes": [{"id": "p", "body": "PRIVATE #70\r\nRefs #7, #9\r\n"}]}
         add_merge_times(cards)
         query.assert_called_once()
         self.assertEqual(query.call_args.kwargs["ids"], ["p"])
         data = aggregate(cards, TASKS, STATUSES)
-        self.assertEqual(data["revisions"], dict(dict.fromkeys(STAGES, 0), dev=1, fn=2, wire=2))
-        self.assertEqual(data["counts"]["wire"], {"In progress": 1})
+        self.assertEqual(data["revisions"], dict(dict.fromkeys(STAGES, 0), I02=1, R05=2, B12=2))
+        self.assertEqual(data["counts"]["B12"], {"In progress": 1})
         self.assertNotIn("PRIVATE", json.dumps(data))
         self.assertNotIn(self.late, json.dumps(data))
 
@@ -159,15 +168,15 @@ class MergedPullTests(TestCase):
     def test_closing_merge_ignores_duplicates_other_bases_repos_and_unmerged(self, query):
         pr = self.pull()
         ignored = [self.pull(branch="feature"), self.pull(repo="other"), self.pull(merged=False)]
-        cards = [card("dev", content=self.issue(closing=[pr], mentions=[pr])),
-                 card("fn", content=self.issue(closing=ignored, mentions=ignored + [{}])),
-                 card("wire", content=self.issue(mentions=[pr]), isArchived=True)]
+        cards = [card("I02", content=self.issue(closing=[pr], mentions=[pr])),
+                 card("R05", content=self.issue(closing=ignored, mentions=ignored + [{}])),
+                 card("B12", content=self.issue(mentions=[pr]), isArchived=True)]
         add_merge_times(cards)
         query.assert_not_called()
         self.assertEqual(cards[0]["content"]["merges"], [self.late])
-        self.assertEqual(aggregate(cards, TASKS, STATUSES)["revisions"]["fn"], 1)
+        self.assertEqual(aggregate(cards, TASKS, STATUSES)["revisions"]["R05"], 1)
         cards[1]["content"]["lastEditedAt"] = "2026-12-12T00:00:00Z"
-        self.assertEqual(aggregate(cards, TASKS, STATUSES)["revisions"]["fn"], 2)
+        self.assertEqual(aggregate(cards, TASKS, STATUSES)["revisions"]["R05"], 2)
 
     @patch("scripts.projects.graphql")
     def test_ref_pagination_and_no_silent_loss_of_history(self, query):

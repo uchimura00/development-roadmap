@@ -6,11 +6,16 @@ function reviewReasons(node, nodes) {
   const reasons = [];
   function visit(target) {
     for (const id of Object.keys(target.refs)) {
+      const optional = target.requiredRefs && !target.requiredRefs.includes(id);
+      // A newer conditional input merits a check, but is never a mandatory blocker.
+      if (optional && (target.kinds[id]!=="conditional" || nodes.get(id).revision<=node.revision)) continue;
       if (seen.has(id)) continue;
       seen.add(id);
       const source = nodes.get(id);
       if (source.revision > node.revision || !["Done", "empty"].includes(source.status)) {
-        reasons.push({id, newer:source.revision > node.revision});
+        const reason={id, newer:source.revision > node.revision};
+        if(optional)reason.conditional=true;
+        reasons.push(reason);
       } else if (source.status === "Done") {
         visit(source);
       }
@@ -20,7 +25,7 @@ function reviewReasons(node, nodes) {
   return reasons.sort((a,b)=>Number(b.newer)-Number(a.newer));
 }
 
-const kinds = {base:"前提",decision:"判断材料",conditional:"条件付き",mutual:"相互調整"};
+const kinds = {start:"着手時",base:"着手・確定時",decision:"確定時",conditional:"条件付き",mutual:"相互参照"};
 
 function relationshipGroups(node, nodes, reverse=false) {
   const groups = new Map(Object.keys(kinds).map(kind=>[kind,[]]));
@@ -38,9 +43,17 @@ function indexGroups(groups, nodes) {
   const byTask = new Map();
   for (const group of groups) {
     for (const id of group.rows.flat()) {
-      if (!nodes.has(id) || byTask.has(id)) throw new Error("Invalid group membership");
-      byTask.set(id, group);
+      const node=nodes.get(id);
+      if (!node || node.gate || (node.deliverables && !node.deliverables.includes(group.id))) {
+        throw new Error("Invalid group membership");
+      }
+      const prior=byTask.get(id);
+      if (prior && (!node.deliverables || prior.id === group.id)) throw new Error("Invalid group membership");
+      byTask.set(id, prior ? {name:prior.name+"・"+group.name} : group);
     }
+  }
+  for (const [id,node] of nodes) {
+    if (node.gate) byTask.set(id, {name:"工程判定"});
   }
   if (nodes.size !== byTask.size) throw new Error("Missing task");
   return byTask;

@@ -1,0 +1,2604 @@
+[
+  {
+    "from": "P01",
+    "to": "P02",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "draft",
+    "reason": "現状の対処と利用者の負担から比較する手段を絞る。"
+  },
+  {
+    "from": "P01",
+    "to": "P02",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "確認した課題と残る仮説に照らし、提供価値を測る基準を決める。"
+  },
+  {
+    "from": "P02",
+    "to": "R01",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "draft",
+    "reason": "誰にどんな価値を届けるかを対象範囲の候補にする。"
+  },
+  {
+    "from": "P02",
+    "to": "R01",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "優先する課題から今回扱う範囲と対象外を説明する。"
+  },
+  {
+    "from": "R02",
+    "to": "R01",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "契約・期間・費用の上限と両立する範囲を関係者と確認する。"
+  },
+  {
+    "from": "P01",
+    "to": "R02",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "draft",
+    "reason": "現行の利用環境や業務の規程から制約の出所を調べる。"
+  },
+  {
+    "from": "R01",
+    "to": "R03",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "対象者と目的の案から利用場面を洗い出す。"
+  },
+  {
+    "from": "R01",
+    "to": "R03",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "確定した役割・対象範囲で開始から終了までの行動を照合する。"
+  },
+  {
+    "from": "R03",
+    "to": "R04",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "利用者の行動が分岐する箇所から判断条件を拾う。"
+  },
+  {
+    "from": "R02",
+    "to": "R04",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "規程や変更できない制限に反する許可を除く。"
+  },
+  {
+    "from": "R03",
+    "to": "R04",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "通常時と例外時のそれぞれで誰が何を許可できるかを定める。"
+  },
+  {
+    "from": "R09",
+    "to": "R04",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "対象の業務ルールが技術的に検証すべき保証を含む場合",
+    "scope": "affected-requirements",
+    "requiredState": "verified",
+    "requiredOutcome": "supports",
+    "versionPolicy": "reviewed-revision",
+    "reason": "保証する行為や禁止事項に対応する条件で実現できる根拠を確認する。"
+  },
+  {
+    "from": "R03",
+    "to": "R05",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "利用者が達成する結果を機能の候補にする。"
+  },
+  {
+    "from": "R04",
+    "to": "R05",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "業務ルール案から利用条件と例外を整理する。"
+  },
+  {
+    "from": "R04",
+    "to": "R05",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "正式な許可・禁止・例外を個別の受入条件に反映する。"
+  },
+  {
+    "from": "R09",
+    "to": "R05",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "対象機能の成立や提供範囲が実現可能性の検証に依存する場合",
+    "scope": "affected-requirements",
+    "requiredState": "verified",
+    "requiredOutcome": "supports",
+    "versionPolicy": "reviewed-revision",
+    "reason": "利用者に約束する動作そのものを対象条件で確認する。"
+  },
+  {
+    "from": "R02",
+    "to": "R06",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "対象環境や制限から確認すべき品質項目を選ぶ。"
+  },
+  {
+    "from": "R03",
+    "to": "R06",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "利用場面から負荷、操作の難しさ、障害の影響を見積もる。"
+  },
+  {
+    "from": "R01",
+    "to": "R06",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "対象者と適用範囲に必要な品質項目に絞る。"
+  },
+  {
+    "from": "R02",
+    "to": "R06",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "測定環境と品質基準を必須の制約に照らす。"
+  },
+  {
+    "from": "R09",
+    "to": "R06",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "品質の保証値や対象環境を決めるために実測が必要な場合",
+    "scope": "affected-requirements",
+    "requiredState": "verified",
+    "requiredOutcome": "supports",
+    "versionPolicy": "reviewed-revision",
+    "reason": "保証する指標の起点・終点や測定環境に対応する観測結果を確認する。"
+  },
+  {
+    "from": "R03",
+    "to": "R07",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "利用者の行動を追って取得・参照・削除する情報を洗い出す。"
+  },
+  {
+    "from": "R02",
+    "to": "R07",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "遵守する保管・送信・削除条件を確かめる。"
+  },
+  {
+    "from": "R03",
+    "to": "R07",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "開始から終了までに必要な情報とその利用時点を照合する。"
+  },
+  {
+    "from": "R04",
+    "to": "R07",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "操作ごとの閲覧者や所有者、削除後の扱いを規則と一致させる。"
+  },
+  {
+    "from": "R09",
+    "to": "R07",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "データの取得・保持・削除・開示の保証に技術上の不確実性がある場合",
+    "scope": "affected-requirements",
+    "requiredState": "verified",
+    "requiredOutcome": "supports",
+    "versionPolicy": "reviewed-revision",
+    "reason": "保持・削除・開示の保証を対象データと利用環境で裏付ける。"
+  },
+  {
+    "from": "R02",
+    "to": "R08",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "指定の連携先や通信条件を把握する。"
+  },
+  {
+    "from": "R03",
+    "to": "R08",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "利用者の操作が外部の相手に及ぶ箇所を探す。"
+  },
+  {
+    "from": "R02",
+    "to": "R08",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "接続先、利用環境、契約上の制限を守れる連携条件にする。"
+  },
+  {
+    "from": "R05",
+    "to": "R08",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "連携の成功と利用者が操作を完了できる条件を照合する。"
+  },
+  {
+    "from": "R07",
+    "to": "R08",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "外部への開示が許される情報と保持範囲を限定する。"
+  },
+  {
+    "from": "R09",
+    "to": "R08",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "外部とのやり取りを保証できる条件に不確実性がある場合",
+    "scope": "affected-requirements",
+    "requiredState": "verified",
+    "requiredOutcome": "supports",
+    "versionPolicy": "reviewed-revision",
+    "reason": "途絶・復帰時を含む連携先との成立条件が実現できるか確認する。"
+  },
+  {
+    "from": "R02",
+    "to": "R09",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "検証環境の制限や利用可能な資源を特定する。"
+  },
+  {
+    "from": "R03",
+    "to": "R09",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "利用場面から試す操作と観測したい結果を定める。"
+  },
+  {
+    "from": "R03",
+    "to": "R10",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "複数の操作がつながる場面を横断確認の単位にする。"
+  },
+  {
+    "from": "R05",
+    "to": "R10",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "機能別の期待結果から不足や競合を探す。"
+  },
+  {
+    "from": "R06",
+    "to": "R10",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "品質目標と合否の判定方法を並べて検討する。"
+  },
+  {
+    "from": "R03",
+    "to": "R10",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "途中の失敗・中断・復帰も含め、場面全体で期待結果を照合する。"
+  },
+  {
+    "from": "R04",
+    "to": "R10",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "権限や例外の扱いが複数機能で矛盾しないか確認する。"
+  },
+  {
+    "from": "R05",
+    "to": "R10",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "各機能の受入条件を参照し、機能間で不足する判定を補う。"
+  },
+  {
+    "from": "R06",
+    "to": "R10",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "品質指標の測定条件と合格値が利用場面に対応するか確認する。"
+  },
+  {
+    "from": "R07",
+    "to": "R10",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "操作後に残る情報、消える情報、閲覧可能な範囲を判定する。"
+  },
+  {
+    "from": "R08",
+    "to": "R10",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "外部の処理結果や停止が受入判断に影響する場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "外部の結果が未確定の間と復帰後の判定を整合させる。"
+  },
+  {
+    "from": "R05",
+    "to": "B02",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "候補が実現すべき操作と結果を試作の比較対象にする。"
+  },
+  {
+    "from": "R06",
+    "to": "B02",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "品質案から観測指標、負荷と比較条件を揃える。"
+  },
+  {
+    "from": "R02",
+    "to": "B03",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "方式を比較する前に指定技術や費用の上限を把握する。"
+  },
+  {
+    "from": "R05",
+    "to": "B03",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "機能案から必要な能力と担当範囲を洗い出す。"
+  },
+  {
+    "from": "R06",
+    "to": "B03",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "性能や保護の目標から比較の軸を設定する。"
+  },
+  {
+    "from": "R02",
+    "to": "B03",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "採用案が費用・納期・指定環境などの必須制約を満たすか確認する。"
+  },
+  {
+    "from": "R05",
+    "to": "B03",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "必須の動作を実現する構成要素とその責務を確定する。"
+  },
+  {
+    "from": "R06",
+    "to": "B03",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "品質水準を満たす見込みを候補間で比較する。"
+  },
+  {
+    "from": "R07",
+    "to": "B03",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "情報の保存場所、保持、外部送信の条件に適合する方式を選ぶ。"
+  },
+  {
+    "from": "R08",
+    "to": "B03",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "業務上必要な連携が方式を制約する場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "連携に必要な能力と停止中の動作を満たせるか確認する。"
+  },
+  {
+    "from": "R10",
+    "to": "B03",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "横断的な受入条件によって採用可能な方式や構成が変わる場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "方式を変え得る横断的な受入条件を照合してから採用を決める。"
+  },
+  {
+    "from": "B01",
+    "to": "B03",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "既存環境や外部サービスの提供条件・制約を比較する場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "候補の提供条件・上限・費用と追加開発の範囲を比較する。"
+  },
+  {
+    "from": "B02",
+    "to": "B03",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "資料だけでは候補の実現性や優劣を判断できない場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "実測値と失敗条件を踏まえ、候補の採否と残る制限を説明する。"
+  },
+  {
+    "from": "R06",
+    "to": "B04",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "満たすべき品質の種類と測定条件を実現策の出発点にする。"
+  },
+  {
+    "from": "B03",
+    "to": "B04",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "構成案をもとに対策を担当する要素を探す。"
+  },
+  {
+    "from": "R06",
+    "to": "B04",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "各指標と合格基準に対して実現策と判断根拠を示す。"
+  },
+  {
+    "from": "R07",
+    "to": "B04",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "保護対象の範囲と保持・削除要件を対策に反映する。"
+  },
+  {
+    "from": "B03",
+    "to": "B04",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "対策を採用した構成の処理経路や責務に対応付ける。"
+  },
+  {
+    "from": "R06",
+    "to": "B05",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "許容停止時間や損失量から運用時の目標を整理する。"
+  },
+  {
+    "from": "B03",
+    "to": "B05",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "構成案から障害が波及する範囲と復旧対象を把握する。"
+  },
+  {
+    "from": "B04",
+    "to": "B05",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "障害対策や情報保護の方針と復旧の責任範囲を一致させる。"
+  },
+  {
+    "from": "R03",
+    "to": "B06",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "操作の順序から機能の開始・終了と分岐を整理する。"
+  },
+  {
+    "from": "R05",
+    "to": "B06",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "機能案の期待結果を外部から観測できる応答に展開する。"
+  },
+  {
+    "from": "R04",
+    "to": "B06",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "業務の成立条件に沿って正常時と例外時の状態変化を定める。"
+  },
+  {
+    "from": "R05",
+    "to": "B06",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "利用者に約束した動作と入出力を対応付ける。"
+  },
+  {
+    "from": "R10",
+    "to": "B06",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "複数機能をまたぐ結果や失敗時の扱いが受入条件と一致するか確認する。"
+  },
+  {
+    "from": "B03",
+    "to": "B06",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "採用方式によって変わる操作や応答の境界を確定する。"
+  },
+  {
+    "from": "B07",
+    "to": "B06",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "利用者の役割や許可状態で応答が変わる場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "権限の違いや拒否時に許される動作を機能仕様に反映する。"
+  },
+  {
+    "from": "B09",
+    "to": "B06",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "連携の結果や待機状態が機能の動作に影響する場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "相手からの応答待ち、失敗、復帰後の利用者向け結果を定める。"
+  },
+  {
+    "from": "R04",
+    "to": "B07",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "役割別の許可・禁止案から操作の違いを抽出する。"
+  },
+  {
+    "from": "R07",
+    "to": "B07",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "保護対象ごとに閲覧・変更の条件を洗い出す。"
+  },
+  {
+    "from": "R04",
+    "to": "B07",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "誰がどの条件で操作できるかを正式な規則に合わせる。"
+  },
+  {
+    "from": "R05",
+    "to": "B07",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "許可・拒否・再許可の影響を受ける操作を特定する。"
+  },
+  {
+    "from": "R07",
+    "to": "B07",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "表示・応答・履歴に含める情報が開示範囲を超えないようにする。"
+  },
+  {
+    "from": "R03",
+    "to": "B08",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "利用場面で互いに関係する対象を抽出する。"
+  },
+  {
+    "from": "R07",
+    "to": "B08",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "データの定義案から用語と識別単位を揃える。"
+  },
+  {
+    "from": "R04",
+    "to": "B08",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "規則で許される関係の数や成立・解消条件を反映する。"
+  },
+  {
+    "from": "R07",
+    "to": "B08",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "情報の意味と所有者を基準に対象間の関係を確定する。"
+  },
+  {
+    "from": "B03",
+    "to": "B09",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "構成案の接続境界を連携単位に分ける。"
+  },
+  {
+    "from": "R07",
+    "to": "B09",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "送受信する各項目の用途と許可範囲を照合する。"
+  },
+  {
+    "from": "R08",
+    "to": "B09",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "連携先の責務や不通時の動作が要求で指定されている場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "利用者に必要な連携能力と異常時の結果を満たすか確認する。"
+  },
+  {
+    "from": "B01",
+    "to": "B09",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "既存サービスや機器が定めた仕様に合わせる場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "相手側の制限と実際の入出力・認証条件を仕様に反映する。"
+  },
+  {
+    "from": "B03",
+    "to": "B09",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "採用構成での送受信の主体と完了確認の責任を確定する。"
+  },
+  {
+    "from": "B06",
+    "to": "B10",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "機能の入出力案から公開する操作を抽出する。"
+  },
+  {
+    "from": "B03",
+    "to": "B10",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "呼び出す側と提供する側の境界・責務を確定する。"
+  },
+  {
+    "from": "B06",
+    "to": "B10",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "期待結果、エラー、再試行時の副作用をAPI契約に対応付ける。"
+  },
+  {
+    "from": "B07",
+    "to": "B10",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "APIの操作や開示項目が権限で変わる場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "操作ごとの権限と拒否応答を契約に反映する。"
+  },
+  {
+    "from": "B08",
+    "to": "B10",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "項目の意味や対応数が複数の業務データに関係する場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "項目名、識別単位と関係の多重度を業務上の意味と揃える。"
+  },
+  {
+    "from": "B09",
+    "to": "B10",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "APIで連携先の処理や情報を利用する場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "連携先の成功・失敗の扱いと公開する応答を一致させる。"
+  },
+  {
+    "from": "R03",
+    "to": "B11",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "利用者の行動から入口、分岐、戻り先を見つける。"
+  },
+  {
+    "from": "R05",
+    "to": "B11",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "必要な操作と結果を画面候補に割り当てる。"
+  },
+  {
+    "from": "B06",
+    "to": "B11",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "採用した動作に合わせて画面の要否と遷移を確定する。"
+  },
+  {
+    "from": "B07",
+    "to": "B11",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "権限や許可によって到達できる画面が変わる場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "権限で変わる入口、遷移先と拒否後の経路を確認する。"
+  },
+  {
+    "from": "B12",
+    "to": "B11",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "画面の構成や到達経路を評価して決める場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "画面案の評価結果を反映し、操作できない経路を解消する。"
+  },
+  {
+    "from": "B11",
+    "to": "B12",
+    "timing": "start",
+    "applicability": "conditional",
+    "when": "画面案を使った操作性検証を行う場合",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "初期の画面構成案を使い、確定に先立って操作の流れを試す。"
+  },
+  {
+    "from": "B06",
+    "to": "B13",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "初期表示、操作中、成功、失敗の表示案を作る。"
+  },
+  {
+    "from": "B11",
+    "to": "B13",
+    "timing": "start",
+    "applicability": "conditional",
+    "when": "利用者向け画面の表示と操作を定義する場合",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "画面IDと入口の案から必要な画面状態を洗い出す。"
+  },
+  {
+    "from": "B06",
+    "to": "B13",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "各操作と表示結果が外部仕様どおりか照合する。"
+  },
+  {
+    "from": "B10",
+    "to": "B13",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "表示項目、操作可否、例外表示がAPI契約に依存する場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "受け取れる項目、エラーや入力制限をUIに反映する。"
+  },
+  {
+    "from": "B11",
+    "to": "B13",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "利用者向け画面の表示と操作を定義する場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "最終的な入口、戻り先、キャンセル時の遷移と画面を揃える。"
+  },
+  {
+    "from": "B12",
+    "to": "B13",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "表示や操作方法に評価すべき不確実性がある場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "試作で判明した操作上の問題が最終案で解消したか確認する。"
+  },
+  {
+    "from": "R06",
+    "to": "B14",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "draft",
+    "reason": "品質目標案から試験環境と測定方法の候補を選ぶ。"
+  },
+  {
+    "from": "R10",
+    "to": "B14",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "draft",
+    "reason": "横断的な受入条件案から試験の対象と優先度を整理する。"
+  },
+  {
+    "from": "R10",
+    "to": "B14",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "要求の合否を確認する試験の範囲と終了条件を決める。"
+  },
+  {
+    "from": "B03",
+    "to": "B14",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "採用した構成の境界に合わせて結合・システム試験を分担する。"
+  },
+  {
+    "from": "B04",
+    "to": "B14",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "品質対策の成立を確認できる負荷や異常条件を計画に含める。"
+  },
+  {
+    "from": "B05",
+    "to": "B14",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "運用中の監視、停止時の動作または復旧を試験する場合",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "障害の検知から復旧までの確認範囲を運用方針に合わせる。"
+  },
+  {
+    "from": "M01",
+    "to": "B14",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "環境の確保、担当者、期間と予算が計画内に収まるか確認する。"
+  },
+  {
+    "from": "B03",
+    "to": "S01",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "構成案の責務を実装単位に分解する。"
+  },
+  {
+    "from": "B06",
+    "to": "S01",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "外部動作に必要な処理と部品間で渡す情報を探す。"
+  },
+  {
+    "from": "B03",
+    "to": "S01",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "構成要素の責務を内部部品に割り当て、境界を確定する。"
+  },
+  {
+    "from": "B04",
+    "to": "S01",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "品質対策を実行する部品と依存方向を確認する。"
+  },
+  {
+    "from": "B06",
+    "to": "S01",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "すべての外部動作に担当部品と入出力を対応付ける。"
+  },
+  {
+    "from": "B10",
+    "to": "S01",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "内部部品がAPIの操作や応答を受け持つ場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "提供する操作と応答の契約を内部インターフェースへ落とし込む。"
+  },
+  {
+    "from": "B06",
+    "to": "S02",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "利用者に応答するまでの分岐と例外を洗い出す。"
+  },
+  {
+    "from": "S01",
+    "to": "S02",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "部品の役割と接続案から処理経路を組み立てる。"
+  },
+  {
+    "from": "B06",
+    "to": "S02",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "外部の正常・異常応答を実現する処理経路を照合する。"
+  },
+  {
+    "from": "S01",
+    "to": "S02",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "呼び出し順序とエラー伝達が部品の契約を満たすか確認する。"
+  },
+  {
+    "from": "S03",
+    "to": "S02",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "データの保持・更新や整合性の検査を含む処理の場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "更新の順序と範囲をデータの制約・競合処理に合わせる。"
+  },
+  {
+    "from": "S04",
+    "to": "S02",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "対象処理に本人確認、権限検査または情報保護が必要な場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "権限確認の位置と拒否時に中断する処理を確定する。"
+  },
+  {
+    "from": "S05",
+    "to": "S02",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "外部への送受信や再試行を含む処理の場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "再送や遅延時に関連処理の結果が重複しないか確認する。"
+  },
+  {
+    "from": "S06",
+    "to": "S02",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "処理結果や非同期イベントが画面状態を変える場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "非同期処理の結果を画面に反映・破棄する条件を照合する。"
+  },
+  {
+    "from": "R07",
+    "to": "S03",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "保存・更新・削除の対象と使用場面を把握する。"
+  },
+  {
+    "from": "B03",
+    "to": "S03",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "保存先と構成要素の案からデータの配置を検討する。"
+  },
+  {
+    "from": "R07",
+    "to": "S03",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "必須項目、保持期限、削除や再利用の条件を制約に反映する。"
+  },
+  {
+    "from": "B03",
+    "to": "S03",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "採用した保存先で型、索引、更新制約を実現できるか確認する。"
+  },
+  {
+    "from": "B08",
+    "to": "S03",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "業務データの関係を保存時の構造や制約に反映する場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "関連の多重度や任意性を識別子・関連・整合性制約に対応付ける。"
+  },
+  {
+    "from": "R07",
+    "to": "S04",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "保護する情報と利用できる人を確認する。"
+  },
+  {
+    "from": "B04",
+    "to": "S04",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "情報保護の方針案から必要な検査や保護処理を抽出する。"
+  },
+  {
+    "from": "B04",
+    "to": "S04",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "確定した信頼境界と保護方針に沿って検査方法を定める。"
+  },
+  {
+    "from": "B07",
+    "to": "S04",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "役割や許可状態に応じて処理を制限する場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "操作の許可・拒否・権限変更の条件と検査結果を一致させる。"
+  },
+  {
+    "from": "S01",
+    "to": "S04",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "各検査と記録を行う部品と呼び出し箇所を特定する。"
+  },
+  {
+    "from": "B09",
+    "to": "S05",
+    "timing": "start",
+    "applicability": "conditional",
+    "when": "外部システム・サービス・機器との通信処理を実装する場合",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "やり取りの順序から通信処理と異常経路を洗い出す。"
+  },
+  {
+    "from": "B09",
+    "to": "S05",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "外部システム・サービス・機器との通信処理を実装する場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "外部の応答条件に合わせて変換、再試行、回復の処理を定める。"
+  },
+  {
+    "from": "S01",
+    "to": "S05",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "送信側・受信側の部品ごとに中断や復旧の責務を決める。"
+  },
+  {
+    "from": "S03",
+    "to": "S05",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "送受信の状態や結果を保存する場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "保存中の送信待ちデータや照合結果の更新方法を確認する。"
+  },
+  {
+    "from": "S04",
+    "to": "S05",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "通信時に本人確認、権限検査や送受信データの保護を行う場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "通信前後の認証、期限切れ、権限拒否時の中断処理を揃える。"
+  },
+  {
+    "from": "B11",
+    "to": "S06",
+    "timing": "start",
+    "applicability": "conditional",
+    "when": "複数の画面や表示状態を管理する場合",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "画面の出入りから状態を保持・破棄する範囲を検討する。"
+  },
+  {
+    "from": "B13",
+    "to": "S06",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "画面内のイベントや状態管理を設計する場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "状態別UIの動作と内部イベントの反映結果を一致させる。"
+  },
+  {
+    "from": "S01",
+    "to": "S06",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "状態を所有する部品と更新を通知する部品の境界を確定する。"
+  },
+  {
+    "from": "B05",
+    "to": "S07",
+    "timing": "start",
+    "applicability": "conditional",
+    "when": "監視や復旧を担う部分がある場合",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "検知したい障害と復旧方針をもとに観測点を選ぶ。"
+  },
+  {
+    "from": "B05",
+    "to": "S07",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "監視や復旧を担う部分がある場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "運用の目標に照らして警告条件、連絡、復旧操作を確定する。"
+  },
+  {
+    "from": "S01",
+    "to": "S07",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "記録を出す部品と復旧操作が及ぶ部品を特定する。"
+  },
+  {
+    "from": "B03",
+    "to": "S08",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "新旧の構成を比べて移行対象と影響範囲を抽出する。"
+  },
+  {
+    "from": "B03",
+    "to": "S08",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "採用構成における新旧の共存期間と更新順を確定する。"
+  },
+  {
+    "from": "B10",
+    "to": "S08",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "新旧の呼び出し側と提供側の互換性を保つ場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "利用側と提供側の新旧バージョンで許容する呼び出しを確認する。"
+  },
+  {
+    "from": "S03",
+    "to": "S08",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "保存データの形式や制約が変わる場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "変更前後のデータ形式と制約に合わせて変換・検査・復旧手順を定める。"
+  },
+  {
+    "from": "R10",
+    "to": "S09",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "受入条件案から正常時・異常時の期待結果を整理する。"
+  },
+  {
+    "from": "B14",
+    "to": "S09",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "試験計画案をケースの種類、環境と準備手順に分ける。"
+  },
+  {
+    "from": "R10",
+    "to": "S09",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "対象要求の前提と合格基準を各ケースの期待結果に反映する。"
+  },
+  {
+    "from": "B06",
+    "to": "S09",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "操作の分岐、入力の境界と外部応答を確認項目に対応付ける。"
+  },
+  {
+    "from": "B10",
+    "to": "S09",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "APIの要求・応答・副作用を確認するケースの場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "APIの契約に基づいて要求・応答・拒否の組を決める。"
+  },
+  {
+    "from": "B13",
+    "to": "S09",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "表示、入力、遷移など画面を確認するケースの場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "画面状態、入力制約、再試行と復帰の期待表示を特定する。"
+  },
+  {
+    "from": "B14",
+    "to": "S09",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "試験計画の範囲・優先度・環境を網羅するか照合する。"
+  },
+  {
+    "from": "S02",
+    "to": "S09",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "内部の分岐、処理順序や部品間の結合を確認するケースの場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "内部処理を対象とするケースで分岐や競合の発生条件を特定する。"
+  },
+  {
+    "from": "S07",
+    "to": "S09",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "障害の検知・記録・復旧を確認するケースの場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "監視・復旧試験で確認する兆候と復旧後の状態を定める。"
+  },
+  {
+    "from": "S08",
+    "to": "S09",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "既存データの移行や旧版との互換性を確認するケースの場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "移行・互換性試験で確認する変換結果と切り戻し条件を定める。"
+  },
+  {
+    "from": "B03",
+    "to": "I01",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "draft",
+    "reason": "方式候補から必要な実行環境と依存関係を試す。"
+  },
+  {
+    "from": "B03",
+    "to": "I01",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "採用した技術構成を再現できるビルド・テスト手順を揃える。"
+  },
+  {
+    "from": "S01",
+    "to": "I02",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "担当する部品と内部の入出力を特定する。"
+  },
+  {
+    "from": "S02",
+    "to": "I02",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "対象機能の処理案をもとに実装とテストを組み立てる。"
+  },
+  {
+    "from": "I01",
+    "to": "I02",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "利用できる開発環境で変更を試せるようにする。"
+  },
+  {
+    "from": "S02",
+    "to": "I02",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "確定した処理順序、更新の制約と例外処理を実装に反映する。"
+  },
+  {
+    "from": "S07",
+    "to": "I02",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "実装範囲に監視・復旧処理が含まれる場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "対象機能で必要な記録・監視・復旧の処理を組み込む。"
+  },
+  {
+    "from": "S08",
+    "to": "I02",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "実装範囲に移行・互換処理が含まれる場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "新旧の互換性と移行・復旧を担う処理を確認する。"
+  },
+  {
+    "from": "S09",
+    "to": "I02",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "対象ケースの期待結果と実際の自動テストの判定を照合する。"
+  },
+  {
+    "from": "I01",
+    "to": "I02",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "合意した環境で対象のビルドとテストを再現する。"
+  },
+  {
+    "from": "I02",
+    "to": "I03",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "実装済みの範囲から統合と基本動作の確認を始める。"
+  },
+  {
+    "from": "I02",
+    "to": "I03",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "予定した機能の変更・レビュー・関連テストを確認して試験版を識別する。"
+  },
+  {
+    "from": "B14",
+    "to": "T01",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "試験計画案に合わせて必要な環境とデータを早期に確保する。"
+  },
+  {
+    "from": "B14",
+    "to": "T01",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "実施する試験の範囲と開始条件に沿って準備状況を確認する。"
+  },
+  {
+    "from": "S09",
+    "to": "T01",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "対象ケースの初期値・権限・環境条件を実際に再現する。"
+  },
+  {
+    "from": "S09",
+    "to": "T02",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "reason": "結果を見る前に手順と期待結果を確定する。"
+  },
+  {
+    "from": "I03",
+    "to": "T02",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "release",
+    "requiredState": "confirmed",
+    "versionPolicy": "same-build",
+    "reason": "試作や別の版を混ぜないように正式な試験対象版を特定する。"
+  },
+  {
+    "from": "T01",
+    "to": "T02",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "reason": "対象ケースを再現できる環境とデータを確保してから実行する。"
+  },
+  {
+    "from": "S09",
+    "to": "T02",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "実行したケースと事前の期待結果に基づいて合否を記録する。"
+  },
+  {
+    "from": "I03",
+    "to": "T02",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "release",
+    "requiredState": "confirmed",
+    "versionPolicy": "same-build",
+    "reason": "証跡と合否が実際に試したビルドに対応しているか照合する。"
+  },
+  {
+    "from": "T01",
+    "to": "T02",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "実際の試験環境と計画した環境の差を記録する。"
+  },
+  {
+    "from": "T02",
+    "to": "T04",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "release",
+    "requiredState": "draft",
+    "versionPolicy": "same-build",
+    "reason": "提供候補と同じ版の試験記録から評価の準備を始める。"
+  },
+  {
+    "from": "R10",
+    "to": "T04",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "個別の試験結果を受入条件に対応付け、要件ごとの達成状況を評価する。"
+  },
+  {
+    "from": "T02",
+    "to": "T04",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "release",
+    "requiredState": "confirmed",
+    "versionPolicy": "same-build",
+    "reason": "評価対象と同一の版で実施した試験と未実施範囲を照合する。"
+  },
+  {
+    "from": "T03",
+    "to": "T04",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "対象版の評価に影響する不具合が見つかった場合",
+    "scope": "release",
+    "requiredState": "confirmed",
+    "versionPolicy": "same-build",
+    "reason": "対象版に影響する不具合の再試験結果または残存リスクの処置を確認する。"
+  },
+  {
+    "from": "B03",
+    "to": "L01",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "draft",
+    "reason": "構成案から配布する部品、設定先、更新順序を整理する。"
+  },
+  {
+    "from": "B03",
+    "to": "L01",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "採用構成に対応する作業順序と確認箇所を確定する。"
+  },
+  {
+    "from": "B05",
+    "to": "L01",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "提供時に停止・切り替えや運用担当者との調整が必要な場合",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "運用担当者の分担と停止中の対応範囲を手順に反映する。"
+  },
+  {
+    "from": "S07",
+    "to": "L01",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "反映中や反映後に異常の検知・復旧を行う場合",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "障害検知と復旧確認の手順を提供時の作業に組み込む。"
+  },
+  {
+    "from": "S08",
+    "to": "L01",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "データ移行や新旧版の切り替えを伴う場合",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "移行の実施条件、検査項目、切り戻しの境界を反映する。"
+  },
+  {
+    "from": "B06",
+    "to": "L02",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "draft",
+    "reason": "機能ごとの利用方法と失敗時の案内を準備する。"
+  },
+  {
+    "from": "B06",
+    "to": "L02",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "利用者向けの操作説明を外部動作と一致させる。"
+  },
+  {
+    "from": "B13",
+    "to": "L02",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "資料が画面の例や操作案内を含む場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "表示例や画面を前提とする手順を確定UIに合わせる。"
+  },
+  {
+    "from": "I03",
+    "to": "L02",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "release",
+    "requiredState": "confirmed",
+    "versionPolicy": "same-build",
+    "reason": "資料が説明する機能と実際に引き渡す版を照合する。"
+  },
+  {
+    "from": "T04",
+    "to": "L02",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "release",
+    "requiredState": "confirmed",
+    "versionPolicy": "same-build",
+    "reason": "提供版で確認した制限、既知の問題、回避方法を伝える。"
+  },
+  {
+    "from": "L01",
+    "to": "L02",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "利用者や引き継ぎ先が配布・移行・復旧の手順を必要とする場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "導入・移行・復旧の手順を利用者や運用担当者向けに反映する。"
+  },
+  {
+    "from": "T04",
+    "to": "L03",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "release",
+    "requiredState": "draft",
+    "versionPolicy": "same-build",
+    "reason": "候補版の評価案をもとに可否判断に必要な情報を揃える。"
+  },
+  {
+    "from": "L01",
+    "to": "L03",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "提供時に配布や移行の準備状況を確認する必要がある場合",
+    "scope": "affected-requirements",
+    "requiredState": "confirmed",
+    "versionPolicy": "reviewed-revision",
+    "reason": "配布や移行に失敗した場合も対応できるか確認する。"
+  },
+  {
+    "from": "L02",
+    "to": "L03",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "release",
+    "requiredState": "confirmed",
+    "versionPolicy": "same-build",
+    "reason": "提供版に対応する利用・引き継ぎ資料が準備できているか確認する。"
+  },
+  {
+    "from": "G06",
+    "to": "L03",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "release",
+    "requiredState": "confirmed",
+    "versionPolicy": "same-build",
+    "reason": "対象版の品質、未検証の範囲、残るリスクの確認結果を判断に用いる。"
+  },
+  {
+    "from": "L03",
+    "to": "L04",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "release",
+    "requiredState": "confirmed",
+    "requiredOutcome": "approved",
+    "versionPolicy": "same-build",
+    "reason": "実際に提供する版と承認された版が一致し、提供の許可があることを確認する。"
+  },
+  {
+    "from": "L03",
+    "to": "L04",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "release",
+    "requiredState": "confirmed",
+    "requiredOutcome": "approved",
+    "versionPolicy": "same-build",
+    "reason": "承認記録、提供した版、提供範囲と提供後の動作確認記録を照合する。"
+  },
+  {
+    "from": "P01",
+    "to": "M01",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "draft",
+    "reason": "困りごとの範囲から必要な調査、体制、作業量を見積もる。"
+  },
+  {
+    "from": "P02",
+    "to": "M01",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "目指す変化と評価方法に必要な期間や資源を計画に含める。"
+  },
+  {
+    "from": "P02",
+    "to": "G01",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "draft",
+    "reason": "課題に対する提供価値の案があれば着手判断を準備できる。"
+  },
+  {
+    "from": "P01",
+    "to": "G01",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "利用者と現状の根拠、未調査の仮説を確認する。"
+  },
+  {
+    "from": "P02",
+    "to": "G01",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "開発で得る価値、代替手段との差と評価方法を確認する。"
+  },
+  {
+    "from": "M01",
+    "to": "G01",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "見込みの体制、概算、日程と主要リスクに照らし実施可能性を判断する。"
+  },
+  {
+    "from": "R10",
+    "to": "G02",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "draft",
+    "reason": "受入条件の横断レビューを始めた段階で要件合意の論点を集める。"
+  },
+  {
+    "from": "R01",
+    "to": "G02",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "誰に何をどこまで提供するかと対象外を確認する。"
+  },
+  {
+    "from": "R02",
+    "to": "G02",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "必須の制約の根拠と未確認前提の処置を確認する。"
+  },
+  {
+    "from": "R03",
+    "to": "G02",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "利用開始から完了・中断までの代表的な行動を確認する。"
+  },
+  {
+    "from": "R04",
+    "to": "G02",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "許可・禁止・例外の判断が関係者間で一致することを確認する。"
+  },
+  {
+    "from": "R05",
+    "to": "G02",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "必要な機能と個別の合格条件に過不足がないか照合する。"
+  },
+  {
+    "from": "R06",
+    "to": "G02",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "対象環境で判定できる品質水準と測定条件を確認する。"
+  },
+  {
+    "from": "R07",
+    "to": "G02",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "扱う情報の目的、開示、保持、削除について合意を確認する。"
+  },
+  {
+    "from": "R08",
+    "to": "G02",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "業務上、外部の組織・システム・機器と情報や操作をやり取りする場合",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "外部に必要な能力と利用できない場合の保証範囲を確認する。"
+  },
+  {
+    "from": "R09",
+    "to": "G02",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "技術上の不確実性が要求の成立や保証範囲を左右する場合",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "実現困難や未検証を含む結果に応じて保証範囲が見直されたか確認する。"
+  },
+  {
+    "from": "R10",
+    "to": "G02",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "要件間の矛盾を解消し、残る未決事項の処置と受入条件を確認する。"
+  },
+  {
+    "from": "G01",
+    "to": "G02",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "requiredOutcome": "approved",
+    "reason": "企画時の目的と着手の合意に照らし範囲の妥当性を確認する。"
+  },
+  {
+    "from": "B06",
+    "to": "G03",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "draft",
+    "reason": "外部の振る舞いが見えた段階で方式や各設計との照合を始める。"
+  },
+  {
+    "from": "B01",
+    "to": "G03",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "利用候補または指定された既存環境・外部サービス・APIがある場合",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "外部の機能・制限・費用の調査結果が採用案に反映されたか確認する。"
+  },
+  {
+    "from": "B02",
+    "to": "G03",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "資料調査だけでは候補の採用可否を判断できない場合",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "方式の技術的な限界と未確認の条件が設計に反映されたか確認する。"
+  },
+  {
+    "from": "B03",
+    "to": "G03",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "方式の選定理由、責務分担、接続境界の整合を確認する。"
+  },
+  {
+    "from": "B04",
+    "to": "G03",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "各品質要求に実現策と評価方法が割り当てられたか確認する。"
+  },
+  {
+    "from": "B05",
+    "to": "G03",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "サービスの継続運用または障害対応を担当する場合",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "継続運用、停止時の機能と復旧の責任範囲を確認する。"
+  },
+  {
+    "from": "B06",
+    "to": "G03",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "利用者の操作とシステムの応答が受入条件を満たすか確認する。"
+  },
+  {
+    "from": "B07",
+    "to": "G03",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "利用者の役割・権限・許可状態で操作や開示範囲が変わる場合",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "権限による動作の違いと情報開示の範囲を照合する。"
+  },
+  {
+    "from": "B08",
+    "to": "G03",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "複数の業務データの関係や対応数を明確にする必要がある場合",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "設計全体でデータの意味と関係が一致するか確認する。"
+  },
+  {
+    "from": "B09",
+    "to": "G03",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "採用候補に外部システム・サービス・機器との連携が含まれる場合",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "連携先との役割と不通・復帰・完了時の扱いを確認する。"
+  },
+  {
+    "from": "B10",
+    "to": "G03",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "自分たちでAPIの契約を定義または共同設計する場合",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "呼び出し側と提供側が同じ入出力・エラー条件を共有できるか照合する。"
+  },
+  {
+    "from": "B11",
+    "to": "G03",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "利用者が操作する画面がある場合",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "画面の入口、遷移、例外経路に不足がないか確認する。"
+  },
+  {
+    "from": "B12",
+    "to": "G03",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "画面構成や操作方法に検証すべき不確実性がある場合",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "評価で見つかった操作上の問題の扱いを確認する。"
+  },
+  {
+    "from": "B13",
+    "to": "G03",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "利用者が操作する画面がある場合",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "確定した画面例と表示・操作の仕様を照合する。"
+  },
+  {
+    "from": "B14",
+    "to": "G03",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "試験方針が要求と採用方式の主要リスクを網羅するか確認する。"
+  },
+  {
+    "from": "G02",
+    "to": "G03",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "requiredOutcome": "approved",
+    "reason": "合意した対象範囲・品質基準と設計の対応を確認する。"
+  },
+  {
+    "from": "S02",
+    "to": "G04",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "draft",
+    "reason": "主要な処理経路が揃った段階で内部仕様の整合確認に入る。"
+  },
+  {
+    "from": "S01",
+    "to": "G04",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "部品間の責務と入出力が対応するか確認する。"
+  },
+  {
+    "from": "S02",
+    "to": "G04",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "正常・異常・競合時の呼び出し順序と復旧処理を確認する。"
+  },
+  {
+    "from": "S03",
+    "to": "G04",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "構造化した情報を保存・更新する場合",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "保存・更新の制約と情報の保持・削除条件を照合する。"
+  },
+  {
+    "from": "S04",
+    "to": "G04",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "本人確認、権限検査またはデータ保護処理が必要な場合",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "本人確認、権限検査と保護処理の位置や条件を確認する。"
+  },
+  {
+    "from": "S05",
+    "to": "G04",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "外部通信や連携固有の処理を実装する場合",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "再送・遅延・切断時に結果の重複や欠落を防げるか確認する。"
+  },
+  {
+    "from": "S06",
+    "to": "G04",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "画面側で保持・更新・復元を管理する状態が存在する場合",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "画面への反映、状態の破棄や復帰が外部仕様に沿うか照合する。"
+  },
+  {
+    "from": "S07",
+    "to": "G04",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "自分たちが障害の検知、監視または復旧を担当する場合",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "異常を検知して目標に沿って復旧できるか確認する。"
+  },
+  {
+    "from": "S08",
+    "to": "G04",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "既存データや旧バージョンとの互換性を考慮する必要がある場合",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "移行中と移行後に必要な互換性と回復策があるか確認する。"
+  },
+  {
+    "from": "S09",
+    "to": "G04",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "試験ケースの期待結果と要求・設計の対応を点検する。"
+  },
+  {
+    "from": "G03",
+    "to": "G04",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "requiredOutcome": "approved",
+    "reason": "承認した方式と外部動作を内部処理で実現できるか確認する。"
+  },
+  {
+    "from": "I03",
+    "to": "G05",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "release",
+    "requiredState": "draft",
+    "versionPolicy": "same-build",
+    "reason": "統合版の準備を基にレビューと動作確認の対象を整理する。"
+  },
+  {
+    "from": "I01",
+    "to": "G05",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "ビルドと関連テストの再現手段を確認する。"
+  },
+  {
+    "from": "I02",
+    "to": "G05",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "対象に含める機能の実装・テスト・レビューの完了を確認する。"
+  },
+  {
+    "from": "I03",
+    "to": "G05",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "release",
+    "requiredState": "confirmed",
+    "versionPolicy": "same-build",
+    "reason": "確認した機能が揃った統合版を後続試験の対象として特定する。"
+  },
+  {
+    "from": "G04",
+    "to": "G05",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "requiredOutcome": "approved",
+    "reason": "合意した内部設計からの変更と承認状況を確認する。"
+  },
+  {
+    "from": "T04",
+    "to": "G06",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "release",
+    "requiredState": "draft",
+    "versionPolicy": "same-build",
+    "reason": "試験結果の総合評価案から品質判定の論点を整理する。"
+  },
+  {
+    "from": "T01",
+    "to": "G06",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "必要な環境の確保状況と実施できなかった範囲を確認する。"
+  },
+  {
+    "from": "T02",
+    "to": "G06",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "release",
+    "requiredState": "confirmed",
+    "versionPolicy": "same-build",
+    "reason": "対象版の合否、証跡、未実施理由を確認する。"
+  },
+  {
+    "from": "T03",
+    "to": "G06",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "不具合が発生し、調査・修正または対応方針の判断が必要になった場合",
+    "scope": "release",
+    "requiredState": "confirmed",
+    "versionPolicy": "same-build",
+    "reason": "対象版に残る不具合と修正後の再試験・処置を照合する。"
+  },
+  {
+    "from": "T04",
+    "to": "G06",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "release",
+    "requiredState": "confirmed",
+    "versionPolicy": "same-build",
+    "reason": "要件ごとの達成状況と残存リスクに対する判断を確認する。"
+  },
+  {
+    "from": "G05",
+    "to": "G06",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "release",
+    "requiredState": "confirmed",
+    "requiredOutcome": "approved",
+    "versionPolicy": "same-build",
+    "reason": "試験した版と実装完了を確認した版の一致を確かめる。"
+  },
+  {
+    "from": "L04",
+    "to": "G07",
+    "timing": "start",
+    "applicability": "required",
+    "scope": "release",
+    "requiredState": "draft",
+    "versionPolicy": "same-build",
+    "reason": "提供先での確認状況を基に引き継ぎの残作業を点検する。"
+  },
+  {
+    "from": "L01",
+    "to": "G07",
+    "timing": "finalize",
+    "applicability": "conditional",
+    "when": "配布・移行・本番反映に事前の手順確認が必要な場合",
+    "scope": "project",
+    "requiredState": "confirmed",
+    "reason": "必要な配布・移行・復旧手順と実施結果を照合する。"
+  },
+  {
+    "from": "L02",
+    "to": "G07",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "release",
+    "requiredState": "confirmed",
+    "versionPolicy": "same-build",
+    "reason": "利用者と運用担当者に対象版の必要な情報が渡ったか確認する。"
+  },
+  {
+    "from": "L03",
+    "to": "G07",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "release",
+    "requiredState": "confirmed",
+    "requiredOutcome": "approved",
+    "versionPolicy": "same-build",
+    "reason": "提供した版と範囲について承認があったことを確認する。"
+  },
+  {
+    "from": "L04",
+    "to": "G07",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "release",
+    "requiredState": "confirmed",
+    "versionPolicy": "same-build",
+    "reason": "提供先の動作確認と必要な引き継ぎの完了を確認する。"
+  },
+  {
+    "from": "G06",
+    "to": "G07",
+    "timing": "finalize",
+    "applicability": "required",
+    "scope": "release",
+    "requiredState": "confirmed",
+    "requiredOutcome": "approved",
+    "versionPolicy": "same-build",
+    "reason": "試験・評価した版と提供版の対応を確認する。"
+  }
+]

@@ -16,7 +16,7 @@ const palette = {
 };
 let nodes, phases, selected=null, rows, groups, byTask, arrows, mode = "graph";
 const labels = {graph:"visual", focus:"relations", list:"table"};
-const step = i => String(i+1).padStart(2,"0");
+const step = i => i===phases.length-1?"横断":String(i+1).padStart(2,"0");
 function add(parent,tag,cls,txt){
   const e=document.createElement(tag);
   e.className=cls; e.textContent=txt;
@@ -40,7 +40,7 @@ function warning(parent,n) {
   add(parent,"span","flag"+(changed?" changed":""),changed?"! 要再確認":"前提未完了");
 }
 function statusLine(parent,n,compact=false){
-  const b=add(parent,"button","line "+palette[n.status][0],n.name);
+  const b=add(parent,"button","line "+palette[n.status][0],n.id+"　"+n.name);
   b.dataset.key=n.id;
   if(!compact)add(b,"span","roleLabel","");
   if(!compact)badge(b,n.status,n.total>1?" · "+(n.counts.Done||0)+"/"+n.total:"");
@@ -53,7 +53,10 @@ function counters(){
     $("ratio").textContent="Issue完了 "+(all.Done||0)+" / "+count+" 件";
     add($("ratio"),"strong","",Math.round(100*(all.Done||0)/Math.max(1,count))+"%");
   }
-  else $("ratio").textContent=groups.length+" 成果物　"+nodes.size+" タスク";
+  else {
+    const gates=[...nodes.values()].filter(n=>n.gate).length;
+    $("ratio").textContent=groups.length+" 成果物　"+(nodes.size-gates)+" タスク　"+gates+" 工程判定";
+  }
   $("legend").replaceChildren();
   for(const s of Object.keys(palette))if(all[s])badge($("legend"),s," "+all[s]);
   const empty=[...nodes.values()].filter(n=>!n.total).length;
@@ -83,7 +86,7 @@ function workList(){
   const work=$("work"), alerts=$("alerts");
   work.replaceChildren(); alerts.replaceChildren();
   const active=[...nodes.values()].filter(t=>t.counts["In progress"]);
-  $("now").querySelector("h2").textContent="進行中　"+active.length+" タスク";
+  $("now").querySelector("h2").textContent="進行中　"+active.length+" 件";
   for(const t of active.slice(0,3))statusLine(work,t,true);
   if(active.length>3){
     const extra=add(work,"details","","");
@@ -113,17 +116,17 @@ function reference(parent,n,reason,kind){
   const b=add(parent,"button","ref","");
   const head=add(b,"span","refhead","");
   if(kind)relationLabel(head,kind);
-  add(head,"strong","",n.name);
+  add(head,"strong","",n.id+"　"+n.name);
   badge(head,n.status);
-  add(b,"small","",byTask.get(n.id).name+"　"+reason);
+  add(b,"small","",byTask.get(n.id).name+"\n"+reason);
   b.onclick=()=>inspect(n.id,true);
 }
 function relationships(parent,n,reverse=false){
   const keys=reverse?n.uses:Object.keys(n.refs);
   const side=add(parent,"div","side","");
-  const text=reverse?"このタスクの利用先":"参照元と必要な情報";
+  const text=reverse?"利用先":"参照元と必要な情報";
   add(side,"h3","",text+"　"+keys.length);
-  if(!keys.length)add(side,"p","minor",reverse?"このタスクを参照する作業はありません。":"参照元はありません。");
+  if(!keys.length)add(side,"p","minor",reverse?"この項目を参照する作業はありません。":"参照元はありません。");
   for(const [kind,items] of relationshipGroups(n,nodes,reverse)){
     if(mode!=="focus"){
       for(const item of items)reference(side,item.node,item.reason,kind);
@@ -144,7 +147,7 @@ function checks(area,n){
     if(!items.length)continue;
     add(box,"strong","",label);
     for(const item of items){
-      const b=add(box,"button","jump",nodes.get(item.id).name);
+      const b=add(box,"button","jump",nodes.get(item.id).name+(item.conditional?"（適用条件を確認）":""));
       b.onclick=()=>inspect(item.id,true);
     }
   }
@@ -162,16 +165,22 @@ function details(){
     return;
   }
   add(area,"div","phaseName p"+n.p,phases[n.p]+"　/　"+byTask.get(n.id).name);
-  add(area,"h2","",n.name);
+  add(area,"h2","",n.id+"　"+n.name);
   const numbers=add(area,"div","counts","");
   if(!n.total)badge(numbers,"empty");
   for(const [s,count] of Object.entries(n.counts))badge(numbers,s," "+count);
   warning(numbers,n);
   add(area,"p","",n.out);
+  if(n.when)add(area,"p","minor","適用条件　"+n.when);
+  if(n.approval)add(area,"p","minor","承認が必要です。判断者・対象版・根拠・結果を記録します。");
+  const criteria=add(area,"details","criteria","");
+  add(criteria,"summary","",n.gate?"工程の完了条件":"タスクの完了条件");
+  const list=add(criteria,"ul","","");
+  for(const text of n.criteria)add(list,"li","",text);
   checks(area,n);
   if(tracked&&profile?.board&&n.total){
     const anchor=add(area,"a","","関連カードをカンバンで開く ↗");
-    anchor.href=profile.board+"?filterQuery="+encodeURIComponent('タスク:"'+n.name+'"');
+    anchor.href=profile.board+"?filterQuery="+encodeURIComponent((n.gate?'工程判定':'タスク')+':"'+n.name+'"');
     anchor.target="_blank";anchor.rel="noopener";
   }
   if(mode==="focus"){
@@ -218,6 +227,9 @@ function clearSelection(restoreFocus=false){
   if(!selected)return;
   const previous=selected;
   selected=null;
+  const url=new URL(location.href);
+  url.searchParams.delete("node");
+  history.replaceState(null,"",url);
   document.querySelector(".detail").classList.remove("open");
   if(mode==="focus")switchMode("graph");
   else{
@@ -238,6 +250,9 @@ function keepTaskVisible(detail){
 }
 function inspect(id,jump=false){
   selected=id;
+  const url=new URL(location.href);
+  url.searchParams.set("node",id);
+  history.replaceState(null,"",url);
   details();
   if(mode==="graph")draw();
   else highlight();
@@ -273,7 +288,8 @@ function renderTask(row,n){
   b.dataset.key=n.id;
   b.id="node-"+n.id;
   add(b,"span","roleLabel","");
-  add(b,"span","deliverable",byTask.get(n.id).name);
+  if(n.gate)b.classList.add("gate");
+  add(b,"span","deliverable",n.id+"　"+byTask.get(n.id).name+(n.when?"　条件付き":""));
   add(b,"span","name",n.name);
   if(tracked){
     const status=add(b,"span","status","");
@@ -292,7 +308,8 @@ function renderBands(){
     const title=add(band,"h3","","");
     add(title,"span","number",step(i));
     add(title,"span","",phases[i]);
-    add(title,"span","minor",phaseRows.flat().length+" タスク");
+    const keys=phaseRows.flat(),gates=keys.filter(id=>nodes.get(id).gate).length;
+    add(title,"span","minor",(keys.length-gates)+" タスク"+(gates?" ＋ 工程判定":""));
     const grid=add(band,"div","grid","");
     for(const ids of phaseRows){
       const row=add(grid,"div","row","");
@@ -388,6 +405,7 @@ function changeProject(){
 
 async function loadData(){
   const [model,config]=await Promise.all([getJSON("generic.json"),getJSON("projects.json").catch(()=>null)]);
+  $("version").textContent="共通定義 "+model.version;
   phases=model.phases;rows=model.rows;groups=model.groups;
   nodes=new Map(model.nodes.map(n=>[n.id,n]));
   byTask=indexGroups(groups,nodes);
@@ -405,6 +423,8 @@ async function loadData(){
   picker.disabled=false;
   picker.onchange=changeProject;
   await refresh();
+  const initial=new URLSearchParams(location.search).get("node");
+  if(nodes.has(initial))inspect(initial,true);
   setInterval(()=>{if(profile)refresh()},5*60*1000);
 }
 for(const button of Object.keys(labels))$(button).onclick=()=>{if(nodes)switchMode(button)};

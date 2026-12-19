@@ -34,7 +34,7 @@ test("both directions group related cards once in legend order and keep their re
   for(const n of nodes.values()){
     for(const id of Object.keys(n.refs))nodes.get(id).uses.push(n.id);
   }
-  const order = ["base","decision","conditional","mutual"];
+  const order = ["start","base","decision","conditional","mutual"];
   for(const n of nodes.values()){
     for(const reverse of [false,true]){
       const groups = relationshipGroups(n,nodes,reverse);
@@ -51,7 +51,23 @@ test("both directions group related cards once in legend order and keep their re
   }
 });
 
-test("each task belongs to exactly one deliverable",()=>{
+test("multi-document tasks appear once and gates have no deliverable",()=>{
+  const nodes=new Map(model.nodes.map(n=>[n.id,n]));
+  const names=indexGroups(model.groups,nodes);
+  assert.equal(names.size,55);
+  assert.equal(names.get("P01").name,"企画書・調査・検証記録");
+  assert.equal(names.get("G02").name,"工程判定");
+});
+
+test("unconfirmed conditional inputs do not count as mandatory blockers",()=>{
+  const nodes=new Map(model.nodes.map(n=>[n.id,{...n}]));
+  applyProgress(nodes,{counts:{R04:{Done:1},R03:{Done:1},R09:{Ready:1},R02:{Backlog:1}}});
+  assert.deepEqual(nodes.get("R04").checks,[{id:"R02",newer:false}]);
+  applyProgress(nodes,{counts:{R04:{Done:1},R09:{Ready:1}},revisions:{R09:2,R04:1}});
+  assert.deepEqual(nodes.get("R04").checks,[{id:"R09",newer:true,conditional:true}]);
+});
+
+test("groups reject undeclared duplicate membership",()=>{
   const nodes = new Map([["a",{}],["b",{}],["c",{}]]);
   const groups = [{id:"one",rows:[["a"],["b"]]},{id:"two",rows:[["c"]]}];
   const byTask = indexGroups(groups,nodes);

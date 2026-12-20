@@ -105,3 +105,38 @@
   #table .line{gap:6px 10px}
   .minor{font-size:13px}
 }
+
+/* Keep the phase bands and routing gutters consistent with the overview. */
+#flowMap{position:relative;isolation:isolate;--gutter:clamp(40px,4.2vw,70px);padding:0 var(--gutter)}
+#flowBands{display:grid;gap:30px}
+#flowLinks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#flowLinks marker path{fill:var(--relation)}
+#flowLinks .connector{opacity:.92;stroke-width:1.8}
+#flowLinks:has(.trace) .connector:not(.trace){opacity:.17}
+#flowLinks .connector.trace{opacity:1;stroke-width:3}
+#flowBands .node:focus-within{outline:1px solid var(--accent);outline-offset:2px}
+.flowSummary,#flowGuide{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px}
+.flowSummary{justify-content:space-between;margin:0 0 6px;font-size:14px}
+#findCurrent,.flowConditions summary{color:var(--accent);cursor:pointer}
+#flowGuide{padding:12px 0 16px}
+#flowBands .deliverable{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.flowRole{color:var(--accent);font-weight:600}
+#flowBands .node[aria-current]{outline:2px solid var(--accent);outline-offset:3px;box-shadow:0 0 18px #78baff22}
+#flowBands .node[aria-current] .flowRole{color:#151515;background:var(--accent);padding:1px 6px;border-radius:4px}
+#flowBands button.name:hover,#findCurrent:hover{text-decoration:underline;text-underline-offset:4px}
+#flowBands .node{padding:12px 10px;text-align:center;gap:7px}
+#flowBands .node:has(.flowConditions[open]){justify-content:flex-start}
+.flowConditions{width:100%;font-size:14px}
+.flowConditions strong,.flowConditions p{display:block;text-align:left;line-height:1.75;white-space:pre-line}
+.flowConditions strong{margin:8px 0 2px;border-top:1px solid var(--rule);padding-top:8px}
+#roleHelp{margin-bottom:12px}
+@media(max-width:940px){
+  #flowMap{--gutter:34px}
+}
+@media(max-width:710px){
+  #flowMap{--gutter:clamp(27px,9vw,40px)}
+  #flowBands{gap:26px}
+  #flowBands .unused{display:none}
+  #flowBands .node .name{font-size:14px}
+  #flowGuide{gap:6px 10px}
+}

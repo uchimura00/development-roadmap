@@ -18,10 +18,10 @@ function visibleEdges(nodes,arrows,selected){
   return [...edges.values()];
 }
 
-function measureGraph(nodes,bounds){
+function measureGraph(nodes,bounds,prefix="node-"){
   const boxes=new Map();
   for(const {id,p} of nodes.values()){
-    const r=document.getElementById("node-"+id).getBoundingClientRect();
+    const r=document.getElementById(prefix+id).getBoundingClientRect();
     const left=r.left-bounds.left,top=r.top-bounds.top;
     boxes.set(id,{group:p,left,top,right:left+r.width,bottom:top+r.height,
       x:left+r.width/2,y:top+r.height/2});

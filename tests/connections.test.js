@@ -73,7 +73,7 @@ test("arrows start and end on the correct task borders in narrow and wide layout
   }
 });
 
-const {taskRole}=require("../public/model.js");
+const {taskRole,phaseLayout}=require("../public/model.js");
 test("task highlights distinguish sources, destinations and mutual links",()=>{
   const both=new Set();
   for(const [id,n] of tasks){
@@ -93,4 +93,39 @@ test("clearing selection removes every task highlight and restores the main arro
   const edges=visibleEdges(tasks,arrows,null);
   assert.ok(edges.every(e=>!e.linked));
   assert.deepEqual(edges,visibleEdges(tasks,arrows));
+});
+
+test("the phase view keeps the original phase, row order and column of every direct neighbor",()=>{
+  for(const [id,n] of tasks){
+    const view=phaseLayout(rows,n);
+    const direct=new Set([id,...Object.keys(n.refs),...n.uses]);
+    assert.deepEqual(view.flat(2).filter(Boolean),rows.flat(2).filter(key=>direct.has(key)));
+    assert.equal(view.length,rows.length);
+    view.forEach((phase,i)=>{
+      for(const line of phase){
+        assert.ok(line.some(Boolean));
+        const source=rows[i].find(r=>r.includes(line.find(Boolean)));
+        assert.deepEqual(line,source.map(key=>direct.has(key)?key:null));
+      }
+    });
+  }
+});
+
+test("phase view arrows join only the selected card and direct neighbors on both layouts",()=>{
+  for(const width of [320,1200]){
+    for(const [id,n] of tasks){
+      const all=layout(width);
+      const boxes=new Map([...all].filter(([key])=>taskRole(n,key)));
+      const paths=routeEdges(visibleEdges(tasks,[],id),boxes,width,30);
+      const visited=new Set([id]);
+      for(const {source,target,d} of paths){
+        assert.ok(source===id||target===id);
+        assert.ok(source in tasks.get(target).refs);
+        assert.doesNotMatch(d,/NaN|undefined|Infinity/);
+        visited.add(source);
+        visited.add(target);
+      }
+      assert.deepEqual(visited,new Set(boxes.keys()));
+    }
+  }
 });

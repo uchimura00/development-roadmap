@@ -129,6 +129,8 @@ function renderDetail(n){
   const list=add(criteria,"ul","","");
   for(const text of n.criteria)add(list,"li","",text);
   neighborhood(n);
+  renderPhaseFlow(n);
+  showDiagram();
 }
 
 function neighborCard(side,item,kind){
@@ -175,7 +177,6 @@ function neighborhood(n){
   const summary=add(focus,"div","counts","");
   badge(summary,n.status);
   judgmentLabel(summary,n);
-  drawNeighborhood();
 }
 
 function point(box,bounds,side,offset=.5){
@@ -218,4 +219,84 @@ function drawNeighborhood(){
       element("path",attrs,svg);
     });
   }
+}
+
+let diagramMode="phase";
+function readDiagramParam(){
+  diagramMode=new URLSearchParams(location.search).get("diagram")==="role"?"role":"phase";
+}
+
+function setDiagramParam(url){
+  if(diagramMode==="role")url.searchParams.set("diagram","role");
+  else url.searchParams.delete("diagram");
+}
+
+function showDiagram(){
+  const phase=diagramMode==="phase";
+  $("byPhase").setAttribute("aria-pressed",String(phase));
+  $("byRole").setAttribute("aria-pressed",String(!phase));
+  $("phaseFlow").hidden=!phase;
+  $("network").hidden=phase;
+  $("roleHelp").hidden=phase;
+  if(phase)drawPhaseFlow();
+  else drawNeighborhood();
+}
+
+function switchDiagram(mode){
+  diagramMode=mode;
+  const url=new URL(location.href);
+  setDiagramParam(url);
+  history.replaceState(history.state,"",url);
+  showDiagram();
+}
+
+const roleNames={source:"参照元",target:"利用先",both:"参照元・利用先",current:"選択中"};
+function decorateFlowCard(card,n){
+  const current=nodes.get(selected);
+  const role=taskRole(current,n.id);
+  card.dataset.role=role;
+  const title=card.querySelector(".deliverable");
+  const roleLabel=add(title,"span","flowRole",roleNames[role]);
+  title.prepend(roleLabel);
+  if(role==="current"){
+    card.setAttribute("aria-current","true");
+    return;
+  }
+  const detail=add(card,"details","flowConditions","");
+  detail.dataset.section="flow-"+current.id+"-"+n.id;
+  card.onpointerenter=()=>traceFlow(n.id);
+  card.onpointerleave=()=>traceFlow();
+  card.onfocusin=()=>traceFlow(n.id);
+  card.onfocusout=()=>traceFlow();
+  detail.ontoggle=()=>traceFlow();
+  add(detail,"summary","","条件").setAttribute("aria-label",n.id+" の依存条件");
+  for(const [source,target] of [[n,current],[current,n]]){
+    if(!Object.hasOwn(target.refs,source.id))continue;
+    add(detail,"strong","",source.id+" → "+target.id);
+    add(detail,"p","",target.refs[source.id]);
+  }
+}
+
+function renderPhaseFlow(n){
+  const count=Object.keys(n.refs).length;
+  $("flowCount").textContent="参照元 "+count+" 件　／　利用先 "+n.uses.length+" 件";
+  $("findCurrent").textContent="選択中の "+n.id+" へ ↓";
+  renderBands($("flowBands"),phaseLayout(rows,n));
+}
+
+function traceFlow(id){
+  const focus=$("flowBands").querySelector(".node:focus-within");
+  const expanded=$("flowBands").querySelector(".node:has(details[open])");
+  const active=id||focus?.dataset.key||expanded?.dataset.key;
+  for(const path of $("flowLinks").querySelectorAll(".connector")){
+    path.classList.toggle("trace",path.dataset.source===active||path.dataset.target===active);
+  }
+}
+
+function drawPhaseFlow(){
+  if(!selected||$("phaseFlow").hidden||$("taskView").hidden)return;
+  const current=nodes.get(selected);
+  const subset=new Map([...nodes].filter(([id])=>taskRole(current,id)));
+  drawBands($("flowLinks"),$("flowBands"),subset,visibleEdges(nodes,[],selected),"related-");
+  traceFlow();
 }

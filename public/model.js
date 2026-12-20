@@ -74,6 +74,13 @@ function taskRole(selected,id){
   return source?"source":target?"target":"";
 }
 
+// Preserve the overview's columns even when a whole row has only one related task.
+function phaseLayout(rows,selected){
+  return rows.map(phase=>phase
+    .map(row=>row.map(id=>taskRole(selected,id)?id:null))
+    .filter(row=>row.some(Boolean)));
+}
+
 function summarize(counts){
   const total=Object.values(counts).reduce((sum,count)=>sum+count,0);
   if(!total)return "empty";
@@ -114,4 +121,4 @@ function groupedReasons(pairs){
   return [...map];
 }
 
-if (typeof module !== "undefined") module.exports = {taskRole,reviewReasons,relationshipGroups,indexGroups,projectFor,applyProgress,judgment,groupedReasons};
+if (typeof module !== "undefined") module.exports = {phaseLayout,taskRole,reviewReasons,relationshipGroups,indexGroups,projectFor,applyProgress,judgment,groupedReasons};

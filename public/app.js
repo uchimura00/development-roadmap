@@ -106,7 +106,7 @@ function workList(){
   }
 }
 function relationLabel(parent,kind){
-  const tag=add(parent,"span",(parent.id==="guide"?"":"tag ")+kind,"");
+  const tag=add(parent,"span",(parent.classList.contains("guide")?"":"tag ")+kind,"");
   const icon=element("svg",{class:"relation-icon",viewBox:"0 0 32 12","aria-hidden":"true"},tag);
   element("path",{class:"stem",d:"M2,6 H28"},icon);
   element("path",{d:"M25,2 L32,6 L25,10 Z"},icon);
@@ -141,7 +141,7 @@ function showView(){
     $("detailTime").textContent=$("updated").textContent;
     renderDetail(detail);
   }else{
-    for(const id of ["selection","sources","subject","targets","directLinks"])$(id).replaceChildren();
+    for(const id of ["selection","sources","subject","targets","directLinks","flowBands","flowLinks"])$(id).replaceChildren();
     configureView();
     draw();
   }
@@ -160,6 +160,7 @@ function inspect(id){
   rememberPosition();
   const url=new URL(location.href);
   url.searchParams.set("node",id);
+  setDiagramParam(url);
   // A direct task URL may have no overview entry in this tab's history.
   const depth=selected?(history.state?.depth?history.state.depth+1:0):1;
   history.pushState({depth},"",url);
@@ -191,6 +192,7 @@ async function restoreView(){
   if(!nodes)return;
   const params=new URLSearchParams(location.search);
   const next=projectFor(projects,params.get("project"));
+  if(params.has("node"))readDiagramParam();
   selected=nodes.has(params.get("node"))?params.get("node"):null;
   if(profile!==next){
     profile=next;
@@ -213,13 +215,14 @@ function switchMode(next){
   document.querySelector(".reading").hidden=mode!=="graph";
   draw();
 }
-function renderTask(row,n){
-  const b=add(row,"button","node "+(tracked?palette[n.status][0]:"general"),"");
+function renderTask(row,n,detail=false){
+  const b=add(row,detail?"div":"button","node "+(tracked?palette[n.status][0]:"general"),"");
   b.dataset.key=n.id;
-  b.id="node-"+n.id;
+  b.id=(detail?"related-":"node-")+n.id;
   if(n.gate)b.classList.add("gate");
   add(b,"span","deliverable",n.id+"　"+byTask.get(n.id).name+(n.when?"　条件付き":""));
-  add(b,"span","name",n.name);
+  const name=add(b,detail&&n.id!==selected?"button":"span","name",n.name);
+  if(detail&&n.id!==selected)name.onclick=()=>inspect(n.id);
   if(tracked){
     const status=add(b,"span","status","");
     badge(status,n.status,n.total>1?" "+(n.counts.Done||0)+"/"+n.total:"");
@@ -227,23 +230,28 @@ function renderTask(row,n){
     warning(status,n);
   }
   if(n.checks.some(c=>c.newer))b.classList.add("recheck");
-  b.onclick=()=>inspect(n.id);
+  if(detail)decorateFlowCard(b,n);
+  else b.onclick=()=>inspect(n.id);
 }
-function renderBands(){
-  const area=$("bands");
+function renderBands(area=$("bands"),layout=rows){
+  const detail=area.id==="flowBands";
   area.replaceChildren();
-  rows.forEach((phaseRows,i)=>{
+  layout.forEach((phaseRows,i)=>{
+    if(!phaseRows.length)return;
     const band=add(area,"section","band","");
-    band.id="graph-"+i;
+    band.id=(detail?"flow-":"graph-")+i;
     const title=add(band,"h3","","");
     add(title,"span","number",step(i));
     add(title,"span","",phases[i]);
-    const keys=phaseRows.flat(),gates=keys.filter(id=>nodes.get(id).gate).length;
-    add(title,"span","minor",(keys.length-gates)+" タスク"+(gates?" ＋ 工程判定":""));
+    const keys=phaseRows.flat().filter(Boolean),gates=keys.filter(id=>nodes.get(id).gate).length;
+    add(title,"span","minor",detail?keys.length+" 件":(keys.length-gates)+" タスク"+(gates?" ＋ 工程判定":""));
     const grid=add(band,"div","grid","");
     for(const ids of phaseRows){
       const row=add(grid,"div","row","");
-      for(const id of ids)renderTask(row,nodes.get(id));
+      for(const id of ids){
+        if(id)renderTask(row,nodes.get(id),detail);
+        else add(row,"div","unused","").setAttribute("aria-hidden","true");
+      }
     }
   });
 }
@@ -255,27 +263,29 @@ function element(tag,props,parent){
 }
 function draw(){
   if(!nodes||selected||mode!=="graph")return;
+  drawBands(svg,$("bands"),nodes,visibleEdges(nodes,arrows),"node-");
+}
+function drawBands(svg,area,items,edges,prefix){
   const bounds=svg.getBoundingClientRect();
   if(!bounds.width)return;
-  const boxes=measureGraph(nodes,bounds);
-  const edges=visibleEdges(nodes,arrows,selected);
-  const gutter=$("bands").getBoundingClientRect().left-bounds.left;
+  const boxes=measureGraph(items,bounds,prefix);
+  const gutter=area.getBoundingClientRect().left-bounds.left;
   svg.replaceChildren();
   const defs=element("defs",{},svg);
   for(const kind of Object.keys(kinds)){
-    const marker=element("marker",{id:"arrow-"+kind,class:kind,markerWidth:9,markerHeight:9,
+    const marker=element("marker",{id:prefix+"arrow-"+kind,class:kind,markerWidth:9,markerHeight:9,
       refX:7,refY:4,orient:"auto-start-reverse",markerUnits:"userSpaceOnUse"},defs);
     element("path",{d:"M0,0 L7,4 L0,8 Z"},marker);
   }
-  const diamond=element("marker",{id:"diamond",class:"decision",markerWidth:9,markerHeight:9,
+  const diamond=element("marker",{id:prefix+"diamond",class:"decision",markerWidth:9,markerHeight:9,
     refX:8,refY:4,orient:"auto-start-reverse",markerUnits:"userSpaceOnUse"},defs);
   element("path",{d:"M0,4 L4,0 L8,4 L4,8 Z"},diamond);
   for(const edge of routeEdges(edges,boxes,bounds.width,gutter)){
     const {d,kind,source,target}=edge;
     const attrs={d,class:"connector "+kind,"data-source":source,"data-target":target,
-      "marker-end":"url(#arrow-"+kind+")"};
-    if(kind==="mutual")attrs["marker-start"]="url(#arrow-mutual)";
-    if(kind==="decision")attrs["marker-start"]="url(#diamond)";
+      "marker-end":"url(#"+prefix+"arrow-"+kind+")"};
+    if(kind==="mutual")attrs["marker-start"]="url(#"+prefix+"arrow-mutual)";
+    if(kind==="decision")attrs["marker-start"]="url(#"+prefix+"diamond)";
     const path=element("path",attrs,svg);
     element("title",{},path).textContent=nodes.get(source).name+" → "+nodes.get(target).name;
   }
@@ -362,9 +372,17 @@ window.addEventListener("popstate",restoreView);
 document.addEventListener("keydown",event=>{
   if(event.key==="Escape"&&!event.defaultPrevented&&event.target.tagName!=="SELECT")clearSelection();
 });
-for(const kind of Object.keys(kinds))relationLabel($("guide"),kind);
+for(const kind of Object.keys(kinds)){
+  relationLabel($("guide"),kind);
+  relationLabel($("flowGuide"),kind);
+}
 new ResizeObserver(draw).observe($("bands"));
 new ResizeObserver(drawNeighborhood).observe($("network"));
+new ResizeObserver(drawPhaseFlow).observe($("flowBands"));
+$("byPhase").onclick=()=>switchDiagram("phase");
+$("byRole").onclick=()=>switchDiagram("role");
+$("findCurrent").onclick=()=>$("related-"+selected)?.scrollIntoView({block:"center"});
+readDiagramParam();
 loadData().catch(()=>{
   $("updated").textContent="ロードマップを取得できませんでした。";
   $("updated").classList.add("error");

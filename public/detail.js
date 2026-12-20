@@ -120,6 +120,7 @@ function renderDetail(n){
   }
   resources(head,n);
   checks(area,n);
+  impactPanel(area,n);
   assessmentPanel(area,n);
   if(n.when)add(area,"p","qualifier","適用条件　"+n.when);
   if(n.approval)add(area,"p","qualifier","工程の承認が必要です。判断者・対象版・根拠・結果を記録します。");

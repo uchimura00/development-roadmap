@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 if not __package__:
     sys.path.insert(0, str(HERE.parent))
 
-from scripts import assessment
+from scripts import assessment, impact
 from scripts.projects import BOARD, aggregate, items
 
 PUBLIC = HERE.parent / "public"
@@ -27,8 +27,9 @@ SLUG = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 def validate(data, profile=None):
     fields = {"updated", "counts", "revisions"}
     if profile and "repository" in profile:
-        fields.update({"assessments", "issues", "documents"})
+        fields.update({"assessments", "issues", "documents", "versions", "impacts"})
         assessment.check_details(data, profile, STAGES, DOCUMENTS)
+        impact.check(data, STAGES)
     if not isinstance(data, dict) or set(data) - fields:
         raise ValueError("Invalid snapshot")
     if not isinstance(data.get("counts"), dict) or not data["counts"]:
@@ -91,6 +92,7 @@ def export(public=PUBLIC):
         if "repository" in project:
             try:
                 data.update(assessment.detail_snapshot(project, cards, TASKS))
+                data.update(impact.snapshot(project, cards, TASKS))
             except Exception as exc:
                 # Schema errors can contain private data. Never log the exception text in Actions.
                 raise RuntimeError(f"Check project identity, records, version and read access ({type(exc).__name__})") from None

@@ -126,7 +126,7 @@ function checks(area,n){
       b.onclick=()=>inspect(item.id);
     }
   }
-  add(box,"small","",newer.length?"変更不要なら、このタスクのIssue本文に確認結果を追記してください。修正した場合は、PR本文に「Refs #番号」を書いてマージすると再判定されます。":"参照元が確定したら、内容を照合してください。");
+  add(box,"small","",newer.length?(n.version?"下の「変更の影響を確認」で、参照元ごとに判定を記録できます。":"参照元の変更内容を照合し、対象Issueで確認結果を共有してください。"):"参照元が確定したら、内容を照合してください。");
 }
 let originKey=null, overviewTop=0;
 history.scrollRestoration="manual";

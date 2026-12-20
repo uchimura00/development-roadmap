@@ -36,6 +36,19 @@
 .otherLinks{gap:4px 17px;margin:5px 0}
 .notice{font-size:17px;margin-bottom:16px}
 .notice strong,.notice small{font-size:16px}
+.impactBox{padding:16px 22px;margin:0 0 16px;background:var(--panel);border:1px solid var(--rule);border-radius:14px}
+.impactBox h2{font-size:19px}
+.impactRow{border-top:1px solid var(--rule);margin:10px 0;padding:13px 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 24px}
+.impactLinks,.impactChoices{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.impactOpen{color:var(--yellow)}
+.impactEdit{margin-left:auto}
+.impactEdit[open]{flex-basis:100%;padding:6px 0}
+.impactEdit summary{color:var(--accent);font-weight:600;cursor:pointer}
+.impactEdit p,.impactEdit .impactLinks{margin-top:8px}
+.impactChoices{margin:12px 0;gap:8px}
+.impactChoices button,.impactCopy{border:1px solid var(--rule);border-radius:8px;padding:6px 14px}
+.impactChoices button[aria-pressed=true],.impactCopy{color:var(--accent);border-color:var(--accent)}
+.impactText{font-size:15px;overflow-wrap:anywhere;user-select:all;margin-right:12px}
 .jump{color:var(--accent)}
 .assessment,.criteria,#neighborhood{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:18px 22px}
 .sectionHeading .judgment{color:var(--text);font-weight:600;font-size:17px}

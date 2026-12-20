@@ -8,12 +8,16 @@ function reviewReasons(node, nodes) {
     for (const id of Object.keys(target.refs)) {
       const optional = target.requiredRefs && !target.requiredRefs.includes(id);
       // A newer conditional input merits a check, but is never a mandatory blocker.
-      if (optional && (target.kinds[id]!=="conditional" || nodes.get(id).revision<=node.revision)) continue;
+      const result=node.impacts?.[id]?.result;
+      const action=result==="action";
+      if (optional && (target.kinds[id]!=="conditional" || (!action&&nodes.get(id).revision<=node.revision))) continue;
       if (seen.has(id)) continue;
       seen.add(id);
       const source = nodes.get(id);
-      if (source.revision > node.revision || !["Done", "empty"].includes(source.status)) {
-        const reason={id, newer:source.revision > node.revision};
+      const pending=!optional&&!["Done","empty"].includes(source.status);
+      const newer=action||(!result && source.revision>node.revision);
+      if (newer || pending) {
+        const reason={id, newer};
         if(optional)reason.conditional=true;
         reasons.push(reason);
       } else if (source.status === "Done") {
@@ -96,6 +100,8 @@ function applyProgress(nodes,progress){
       .map(id=>({id,path:progress.documents[id]}));
     n.counts=progress?.counts[n.id]||{};
     n.revision=progress?.revisions?.[n.id]||0;
+    n.version=progress?.versions?.[n.id];
+    n.impacts=progress?.impacts?.[n.id]||{};
     n.total=Object.values(n.counts).reduce((sum,count)=>sum+count,0);
     n.status=summarize(n.counts);
   }

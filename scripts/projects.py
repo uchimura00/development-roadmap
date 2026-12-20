@@ -28,7 +28,7 @@ query($owner: String!, $number: Int!, $after: String) {
           isArchived
           type
           content { ... on Issue {
-            id number lastEditedAt closedAt
+            id number lastEditedAt closedAt comments { totalCount }
             repository { id nameWithOwner defaultBranchRef { name } }
             LINKS
           } }

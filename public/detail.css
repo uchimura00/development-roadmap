@@ -1,32 +1,32 @@
 /* Progress and evaluation use different visual channels. */
-.judgment{font-size:13px;color:#d1d1d7;font-weight:500;white-space:nowrap}
+.judgment{font-size:15px;color:#d1d1d7;font-weight:500;white-space:nowrap}
 #legend .legendHelp{align-self:center}
 #now,.ongoing,#work,#alerts details[open]{display:flex;align-items:baseline;gap:8px 18px;flex-wrap:wrap}
 #now{padding:0 4px 16px;justify-content:space-between}
-#now h2{font-size:14px;color:var(--muted)}
+#now h2{font-size:16px;color:var(--muted)}
 #now .line{width:auto;border:0;min-height:28px;padding:0}
-#now summary{margin:0;font-size:14px;color:var(--accent)}
+#now summary{margin:0;font-size:16px;color:var(--accent)}
 #alerts .flag{display:none}
 #alerts details[open]{padding:10px 14px;background:var(--panel);border-radius:10px}
 #alerts .line{display:inline-flex;margin:5px 18px 0 0}
 #table .line{gap:6px 16px}
 #table .line .judgment{min-width:84px}
 
-#taskView{max-width:1320px;margin:0 auto 50px}
+#taskView{max-width:1480px;margin:0 auto 50px}
 .taskNav,.taskHead,.sectionHeading,.diagramHeading,.stages h3,.issueLinks,.otherLinks,.reasonSources,.neighborInfo{
   display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px
 }
 .taskNav{justify-content:space-between;margin:18px 0}
-#back{color:var(--accent);font-size:15px;font-weight:600;padding:5px 0}
+#back{color:var(--accent);font-size:17px;font-weight:600;padding:5px 0}
 #back:hover,.sourceLink:hover,.visit:hover,.dependency summary:hover{text-decoration:underline;text-underline-offset:4px}
 .taskHead{justify-content:space-between;align-items:flex-start;gap:16px 38px;margin-bottom:18px}
 .intro{flex:2 1 480px}
-.breadcrumb,.taskCode{font-size:14px;color:var(--accent);font-weight:600}
+.breadcrumb,.taskCode{font-size:16px;color:var(--accent);font-weight:600}
 #taskTitle{line-height:1.4;margin:6px 0 8px;outline:none}
-.outcome{color:#dedee3;font-size:16px}
+.outcome{color:#dedee3;font-size:18px}
 .intro .counts{margin-top:14px;gap:7px 12px}
-.intro .badge,.intro .flag{font-size:14px}
-.resources{flex:1 1 365px;font-size:14px}
+.intro .badge,.intro .flag{font-size:16px}
+.resources{flex:1 1 400px;font-size:16px}
 .issueLinks,.otherLinks{gap:4px 8px}
 .resource{display:inline-block;white-space:nowrap;padding:3px 0}
 .issueLinks .resource{font-weight:600;border-radius:7px;padding:4px 9px;border:1px solid #444;color:var(--text)}
@@ -34,47 +34,48 @@
 .issueRows.plain{display:flex;gap:6px 8px;flex-wrap:wrap}
 .issueRows:not(.plain) .issueLinks+.issueLinks{margin-top:5px}
 .otherLinks{gap:4px 17px;margin:5px 0}
-.notice{font-size:15px;margin-bottom:16px}
-.notice strong,.notice small{font-size:14px}
+.notice{font-size:17px;margin-bottom:16px}
+.notice strong,.notice small{font-size:16px}
 .jump{color:var(--accent)}
 .assessment,.criteria,#neighborhood{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:18px 22px}
-.sectionHeading .judgment{color:var(--text);font-weight:600;font-size:15px}
+.sectionHeading .judgment{color:var(--text);font-weight:600;font-size:17px}
 .sectionHeading .minor{margin-left:auto}
 .assessment>p{margin-top:12px}
 .stages{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,1.7fr);gap:24px;margin-top:12px}
 .stage+.stage{border-left:1px solid var(--rule);padding-left:24px}
-.stages h3{font-size:15px;margin:0 0 6px}
-.stages h3 span{font-size:14px;font-weight:500}
+.stages h3{font-size:18px;margin:0 0 6px}
+.stages h3 span{font-size:16px;font-weight:500}
 .passed{color:var(--accent)}
 .held{color:#dedee3}
-.stage p{color:var(--muted);font-size:14px}
+.stage p{color:var(--muted);font-size:16px}
 .reason{display:flex;gap:4px 12px;align-items:baseline;flex-wrap:wrap}
 .reason+.reason,.stage p+.reason{margin-top:6px}
 .reason>span:before{content:"•";color:var(--muted);margin-right:9px}
 .reasonSources{gap:3px 14px}
-.sourceLink{font-size:14px;color:var(--accent);text-align:left}
+.sourceLink{font-size:16px;color:var(--accent);text-align:left}
 .qualifier{margin:12px 0}
-.criteria{font-size:15px;margin:10px 0 22px;padding:0}
+.criteria{font-size:17px;margin:10px 0 22px;padding:0}
 .criteria summary,.dependency summary{cursor:pointer;color:var(--accent)}
 .criteria summary{padding:12px 22px}
 .criteria ul{margin:0 22px 16px}
 .diagramHeading{justify-content:space-between;margin-bottom:16px}
+.returnHint{margin-right:auto}
 #network{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.7fr) minmax(0,1fr);gap:clamp(40px,6vw,96px);position:relative;align-items:center}
 #directLinks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #directLinks marker path{fill:var(--relation)}
-#sources h3,#targets h3{font-size:16px;margin:0 0 3px;display:flex;align-items:center;gap:12px}
+#sources h3,#targets h3{font-size:18px;margin:0 0 3px;display:flex;align-items:center;gap:12px}
 .kindLabel{margin:7px 0 4px}
 .neighbor,.focusTask{background:#141414;border:1px solid #424242;border-radius:10px}
-.neighbor{padding:9px 13px;min-width:0;transition:border-color .15s}
+.neighbor{padding:12px 18px;min-width:0;transition:border-color .15s}
 .neighbor+.neighbor{margin-top:8px}
 .neighbor:hover,.neighbor:focus-within{border-color:var(--accent)}
 .visit{display:flex;gap:10px;align-items:baseline;width:100%;font-weight:600;text-align:left}
 .neighborInfo{margin-top:5px;gap:5px 10px}
-.dependency{margin-left:auto;font-size:14px}
+.dependency{margin-left:auto;font-size:16px}
 .dependency[open]{flex:1 0 100%}
 .dependency p{margin:6px 0;padding-top:8px;border-top:1px solid var(--rule);white-space:pre-line;line-height:1.75}
 .focusTask{padding:19px 14px;border:2px solid var(--accent);text-align:center;box-shadow:0 0 20px #78baff20}
-.focusTask strong{display:block;font-size:18px;margin:8px 0}
+.focusTask strong{display:block;font-size:21px;margin:8px 0}
 .focusTask .counts{justify-content:center}
 @media(max-width:980px){
   #network{gap:36px}
@@ -116,17 +117,39 @@
 #flowLinks .connector.trace{opacity:1;stroke-width:3}
 #flowBands .node:focus-within{outline:1px solid var(--accent);outline-offset:2px}
 .flowSummary,#flowGuide{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px}
-.flowSummary{justify-content:space-between;margin:0 0 6px;font-size:14px}
+.flowSummary{justify-content:space-between;margin:0 0 6px;font-size:16px}
 #findCurrent,.flowConditions summary{color:var(--accent);cursor:pointer}
 #flowGuide{padding:12px 0 16px}
 #flowBands .deliverable{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
-.flowRole{color:var(--accent);font-weight:600}
+/* Direction is separate from the thin status outline and the arrow's condition. */
+#neighborhood{--source:#5bdce8;--target:#bea1ff}
+#flowCount{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+[data-role="source"],#sources h3{--role:var(--source);--stripe:inset 5px 0 var(--source)}
+[data-role="target"],#targets h3{--role:var(--target);--stripe:inset -5px 0 var(--target)}
+[data-role="both"]{--role:#b3cbff;--stripe:inset 5px 0 var(--source),inset -5px 0 var(--target)}
+#sources h3,#targets h3,.neighbor .taskCode{color:var(--role)}
+#flowBands .node:not([aria-current]),.neighbor{
+  background:color-mix(in srgb,var(--role) 9%,#141414);
+  box-shadow:var(--stripe),0 0 13px color-mix(in srgb,var(--role) 19%,transparent)
+}
+#flowBands .node:not([aria-current]):is(:focus-within,:hover),.neighbor:is(:focus-within,:hover){
+  background:color-mix(in srgb,var(--role) 17%,#141414);
+  box-shadow:var(--stripe),0 0 16px color-mix(in srgb,var(--role) 32%,transparent)
+}
+.flowRole{
+  display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:5px;
+  color:#10151c;background:var(--role,var(--accent));font-weight:700;white-space:nowrap
+}
+[data-role="source"] .flowRole::before,.flowRole[data-role="source"]::before{content:"←"}
+[data-role="target"] .flowRole::after,.flowRole[data-role="target"]::after{content:"→"}
+[data-role="both"] .flowRole::before{content:"↔"}
 #flowBands .node[aria-current]{outline:2px solid var(--accent);outline-offset:3px;box-shadow:0 0 18px #78baff22}
-#flowBands .node[aria-current] .flowRole{color:#151515;background:var(--accent);padding:1px 6px;border-radius:4px}
+#flowBands .node[aria-current]{background:#111;outline-width:3px}
+#flowBands .node[aria-current] .flowRole{background:#d3e8ff}
 #flowBands button.name:hover,#findCurrent:hover{text-decoration:underline;text-underline-offset:4px}
-#flowBands .node{padding:12px 10px;text-align:center;gap:7px}
+#flowBands .node{padding:15px 14px;text-align:center;gap:9px}
 #flowBands .node:has(.flowConditions[open]){justify-content:flex-start}
-.flowConditions{width:100%;font-size:14px}
+.flowConditions{width:100%;font-size:16px}
 .flowConditions strong,.flowConditions p{display:block;text-align:left;line-height:1.75;white-space:pre-line}
 .flowConditions strong{margin:8px 0 2px;border-top:1px solid var(--rule);padding-top:8px}
 #roleHelp{margin-bottom:12px}

@@ -137,6 +137,7 @@ function neighborCard(side,item,kind){
   const n=item.node;
   const card=add(side,"div","neighbor "+kind,"");
   card.dataset.neighbor=n.id;
+  card.dataset.role=side.id==="sources"?"source":"target";
   card.dataset.kind=kind;
   const button=add(card,"button","visit","");
   add(button,"span","taskCode",n.id);
@@ -279,7 +280,11 @@ function decorateFlowCard(card,n){
 
 function renderPhaseFlow(n){
   const count=Object.keys(n.refs).length;
-  $("flowCount").textContent="参照元 "+count+" 件　／　利用先 "+n.uses.length+" 件";
+  const counts=$("flowCount");
+  counts.replaceChildren();
+  for(const [role,total] of [["source",count],["target",n.uses.length]]){
+    add(counts,"span","flowRole",roleNames[role]+" "+total+" 件").dataset.role=role;
+  }
   $("findCurrent").textContent="選択中の "+n.id+" へ ↓";
   renderBands($("flowBands"),phaseLayout(rows,n));
 }

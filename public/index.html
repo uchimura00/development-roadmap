@@ -4,13 +4,13 @@
 <meta name="color-scheme" content="dark"><meta name="theme-color" content="#111111">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>開発ロードマップ</title>
-<link rel="stylesheet" href="./style.css?v=14">
+<link rel="stylesheet" href="./style.css?v=15">
 <link rel="stylesheet" href="./connections.css?v=10">
-<script src="./model.js?v=14" defer></script>
-<script src="./connections.js?v=14" defer></script>
-<link rel="stylesheet" href="./detail.css?v=14">
-<script src="./detail.js?v=14" defer></script>
-<script src="./app.js?v=14" defer></script>
+<script src="./model.js?v=15" defer></script>
+<script src="./connections.js?v=15" defer></script>
+<link rel="stylesheet" href="./detail.css?v=15">
+<script src="./detail.js?v=15" defer></script>
+<script src="./app.js?v=15" defer></script>
 </head><body>
 <header><div class="wrap bar"><div class="brand"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><path d="M5 6v17M5 16h9q8 0 8-8V6" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="5" cy="6" r="3.5"/><circle cx="5" cy="23" r="3.5"/><circle cx="22" cy="6" r="3.5"/></g></svg>開発ロードマップ</div><label class="progressPicker">進捗を表示<select id="project" disabled><option value="general">非表示</option></select></label><a id="board" hidden target="_blank" rel="noopener">GitHub Projects ↗</a></div></header>
 <main class="wrap">
@@ -38,7 +38,7 @@
 <div id="selection"></div>
 <section id="neighborhood" aria-labelledby="diagramTitle">
 <div class="diagramHeading">
-<h2 id="diagramTitle">直接の依存関係</h2>
+<h2 id="diagramTitle">直接の依存関係</h2><span class="minor returnHint">図の余白をクリック、または Esc で戻る</span>
 <div class="switch" role="group" aria-label="依存関係の並べ方">
 <button id="byPhase" aria-pressed="true" aria-controls="phaseFlow">工程順</button>
 <button id="byRole" aria-pressed="false" aria-controls="network">関係別</button>
@@ -46,7 +46,7 @@
 </div>
 <div id="phaseFlow">
 <div class="flowSummary"><div id="flowCount"></div><button id="findCurrent">選択中のタスクへ ↓</button></div>
-<p class="minor">全体図と同じ工程順で、関係のある行だけを表示します。タスク名で詳細に移動し、「条件」で矢印の意味を確認できます。</p>
+<p class="minor">全体図と同じ工程順です。「条件」で矢印の意味を確認できます。</p>
 <div class="guide" id="flowGuide" role="group" aria-label="依存関係の凡例"></div>
 <div id="flowMap"><svg id="flowLinks" aria-hidden="true"></svg><div id="flowBands"></div></div>
 </div>

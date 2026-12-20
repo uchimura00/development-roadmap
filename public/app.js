@@ -369,6 +369,14 @@ async function loadData(){
 for(const button of Object.keys(labels))$(button).onclick=()=>{if(nodes)switchMode(button)};
 $("back").onclick=clearSelection;
 window.addEventListener("popstate",restoreView);
+// Only blank space is a return target. Card actions and text selection stay in detail.
+document.addEventListener("click",event=>{
+  if(!selected||event.defaultPrevented||event.button!==0||!window.getSelection()?.isCollapsed)return;
+  if(event.target.matches("html,body,main,#taskView,.taskNav,#selection,#neighborhood,.diagramHeading,"+
+      "#phaseFlow,.flowSummary,#flowGuide,#flowMap,#flowBands,.band,.grid,.row,.unused,#network,#sources,#targets,#subject")){
+    clearSelection();
+  }
+});
 document.addEventListener("keydown",event=>{
   if(event.key==="Escape"&&!event.defaultPrevented&&event.target.tagName!=="SELECT")clearSelection();
 });

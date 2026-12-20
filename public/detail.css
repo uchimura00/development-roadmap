@@ -1,0 +1,107 @@
+/* Progress and evaluation use different visual channels. */
+.judgment{font-size:13px;color:#d1d1d7;font-weight:500;white-space:nowrap}
+#legend .legendHelp{align-self:center}
+#now,.ongoing,#work,#alerts details[open]{display:flex;align-items:baseline;gap:8px 18px;flex-wrap:wrap}
+#now{padding:0 4px 16px;justify-content:space-between}
+#now h2{font-size:14px;color:var(--muted)}
+#now .line{width:auto;border:0;min-height:28px;padding:0}
+#now summary{margin:0;font-size:14px;color:var(--accent)}
+#alerts .flag{display:none}
+#alerts details[open]{padding:10px 14px;background:var(--panel);border-radius:10px}
+#alerts .line{display:inline-flex;margin:5px 18px 0 0}
+#table .line{gap:6px 16px}
+#table .line .judgment{min-width:84px}
+
+#taskView{max-width:1320px;margin:0 auto 50px}
+.taskNav,.taskHead,.sectionHeading,.diagramHeading,.stages h3,.issueLinks,.otherLinks,.reasonSources,.neighborInfo{
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px
+}
+.taskNav{justify-content:space-between;margin:18px 0}
+#back{color:var(--accent);font-size:15px;font-weight:600;padding:5px 0}
+#back:hover,.sourceLink:hover,.visit:hover,.dependency summary:hover{text-decoration:underline;text-underline-offset:4px}
+.taskHead{justify-content:space-between;align-items:flex-start;gap:16px 38px;margin-bottom:18px}
+.intro{flex:2 1 480px}
+.breadcrumb,.taskCode{font-size:14px;color:var(--accent);font-weight:600}
+#taskTitle{line-height:1.4;margin:6px 0 8px;outline:none}
+.outcome{color:#dedee3;font-size:16px}
+.intro .counts{margin-top:14px;gap:7px 12px}
+.intro .badge,.intro .flag{font-size:14px}
+.resources{flex:1 1 365px;font-size:14px}
+.issueLinks,.otherLinks{gap:4px 8px}
+.resource{display:inline-block;white-space:nowrap;padding:3px 0}
+.issueLinks .resource{font-weight:600;border-radius:7px;padding:4px 9px;border:1px solid #444;color:var(--text)}
+.issueLinks .resource:first-child{border-color:#42678d;color:var(--accent)}
+.issueRows.plain{display:flex;gap:6px 8px;flex-wrap:wrap}
+.issueRows:not(.plain) .issueLinks+.issueLinks{margin-top:5px}
+.otherLinks{gap:4px 17px;margin:5px 0}
+.notice{font-size:15px;margin-bottom:16px}
+.notice strong,.notice small{font-size:14px}
+.jump{color:var(--accent)}
+.assessment,.criteria,#neighborhood{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:18px 22px}
+.sectionHeading .judgment{color:var(--text);font-weight:600;font-size:15px}
+.sectionHeading .minor{margin-left:auto}
+.assessment>p{margin-top:12px}
+.stages{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,1.7fr);gap:24px;margin-top:12px}
+.stage+.stage{border-left:1px solid var(--rule);padding-left:24px}
+.stages h3{font-size:15px;margin:0 0 6px}
+.stages h3 span{font-size:14px;font-weight:500}
+.passed{color:var(--accent)}
+.held{color:#dedee3}
+.stage p{color:var(--muted);font-size:14px}
+.reason{display:flex;gap:4px 12px;align-items:baseline;flex-wrap:wrap}
+.reason+.reason,.stage p+.reason{margin-top:6px}
+.reason>span:before{content:"•";color:var(--muted);margin-right:9px}
+.reasonSources{gap:3px 14px}
+.sourceLink{font-size:14px;color:var(--accent);text-align:left}
+.qualifier{margin:12px 0}
+.criteria{font-size:15px;margin:10px 0 22px;padding:0}
+.criteria summary,.dependency summary{cursor:pointer;color:var(--accent)}
+.criteria summary{padding:12px 22px}
+.criteria ul{margin:0 22px 16px}
+.diagramHeading{justify-content:space-between;margin-bottom:16px}
+#network{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.7fr) minmax(0,1fr);gap:clamp(40px,6vw,96px);position:relative;align-items:center}
+#directLinks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#directLinks marker path{fill:var(--relation)}
+#sources h3,#targets h3{font-size:16px;margin:0 0 3px;display:flex;align-items:center;gap:12px}
+.kindLabel{margin:7px 0 4px}
+.neighbor,.focusTask{background:#141414;border:1px solid #424242;border-radius:10px}
+.neighbor{padding:9px 13px;min-width:0;transition:border-color .15s}
+.neighbor+.neighbor{margin-top:8px}
+.neighbor:hover,.neighbor:focus-within{border-color:var(--accent)}
+.visit{display:flex;gap:10px;align-items:baseline;width:100%;font-weight:600;text-align:left}
+.neighborInfo{margin-top:5px;gap:5px 10px}
+.dependency{margin-left:auto;font-size:14px}
+.dependency[open]{flex:1 0 100%}
+.dependency p{margin:6px 0;padding-top:8px;border-top:1px solid var(--rule);white-space:pre-line;line-height:1.75}
+.focusTask{padding:19px 14px;border:2px solid var(--accent);text-align:center;box-shadow:0 0 20px #78baff20}
+.focusTask strong{display:block;font-size:18px;margin:8px 0}
+.focusTask .counts{justify-content:center}
+@media(max-width:980px){
+  #network{gap:36px}
+  .assessment,#neighborhood{padding:14px 16px}
+  .criteria summary{padding:11px 16px}
+  .stages{gap:16px}
+  .stage+.stage{padding-left:16px}
+  .neighbor{padding:8px}
+  .focusTask strong{font-size:16px}
+}
+@media(max-width:780px){
+  .taskNav{margin:10px 0 14px}
+  .taskHead{gap:14px}
+  .resources{flex-basis:100%}
+  .sectionHeading .minor{margin-left:0}
+  .stages{display:block}
+  .stage+.stage{border:0;border-top:1px solid var(--rule);padding:12px 0 0;margin-top:12px}
+  .reasonSources{margin-left:12px}
+  .reason{display:block}
+  .reason+.reason{margin-top:9px}
+  #network{grid-template-columns:minmax(0,1fr);gap:25px;padding:0 17px}
+  #neighborhood{padding:14px 12px}
+  .neighbor{padding:9px 10px}
+  .neighborInfo{gap:5px 7px}
+  .focusTask{padding:12px 8px}
+  .focusTask strong{margin:5px 0}
+  #table .line .badge{margin-left:0}
+  #table .line{gap:6px 10px}
+  .minor{font-size:13px}
+}

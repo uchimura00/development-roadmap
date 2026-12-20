@@ -9,12 +9,12 @@ BOARD = r"https://github\.com/(users|orgs)/([a-zA-Z0-9-]+)/projects/([1-9][0-9]*
 LINKS = {
     "closing": """closedByPullRequestsReferences(first: 50, includeClosedPrs: true, after: CURSOR) {
         pageInfo { hasNextPage endCursor }
-        nodes { id mergedAt baseRefName repository { id } }
+        nodes { id number state mergedAt baseRefName repository { id } }
     }""",
     "mentions": """timelineItems(first: 50, itemTypes: [CROSS_REFERENCED_EVENT], after: CURSOR) {
         pageInfo { hasNextPage endCursor }
         nodes { ... on CrossReferencedEvent {
-            source { ... on PullRequest { id mergedAt baseRefName repository { id } } }
+            source { ... on PullRequest { id number state mergedAt baseRefName repository { id } } }
         } }
     }""",
 }
@@ -29,7 +29,7 @@ query($owner: String!, $number: Int!, $after: String) {
           type
           content { ... on Issue {
             id number lastEditedAt closedAt
-            repository { id defaultBranchRef { name } }
+            repository { id nameWithOwner defaultBranchRef { name } }
             LINKS
           } }
           status: fieldValueByName(name: "Status") {
@@ -77,12 +77,13 @@ def links(issue, kind):
         page = graphql(query, id=issue["id"], cursor=cursor)["node"]["page"]
 
 
-def merged_pulls(issue, kind):
+def related_pulls(issue, kind):
     repo = issue["repository"]
     branch = (repo["defaultBranchRef"] or {}).get("name")
     for link in links(issue, kind):
         pr = link if kind == "closing" else (link or {}).get("source")
-        if (pr and branch and pr.get("mergedAt") and pr["baseRefName"] == branch
+        if (pr and branch and (pr.get("mergedAt") or pr.get("state") == "OPEN")
+                and pr["baseRefName"] == branch
                 and pr["repository"]["id"] == repo["id"]):
             yield pr
 
@@ -107,6 +108,13 @@ def assignment(card):
     return card.get("task") or card.get("gate")
 
 
+def record_pull(issue, pr):
+    if pr.get("number"):
+        issue["pulls"].add(pr["number"])
+    if pr.get("mergedAt"):
+        issue["merges"].append(pr["mergedAt"])
+
+
 def add_merge_times(cards):
     candidates = defaultdict(list)
     for card in cards:
@@ -115,16 +123,18 @@ def add_merge_times(cards):
         issue = card.get("content")
         if not issue:
             continue
-        closing = {pr["id"]: pr["mergedAt"] for pr in merged_pulls(issue, "closing")}
-        issue["merges"] = list(closing.values())
-        for pr in merged_pulls(issue, "mentions"):
+        closing = {pr["id"]: pr for pr in related_pulls(issue, "closing")}
+        issue["merges"], issue["pulls"] = [], set()
+        for pr in closing.values():
+            record_pull(issue, pr)
+        for pr in related_pulls(issue, "mentions"):
             if pr["id"] not in closing:
-                candidates[pr["id"]].append((issue, pr["mergedAt"]))
+                candidates[pr["id"]].append((issue, pr))
     refs = explicit_refs(list(candidates))
     for pr_id, targets in candidates.items():
-        for issue, merged in targets:
+        for issue, pr in targets:
             if issue["number"] in refs[pr_id]:
-                issue["merges"].append(merged)
+                record_pull(issue, pr)
 
 
 def items(board):

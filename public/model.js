@@ -83,6 +83,10 @@ function summarize(counts){
 
 function applyProgress(nodes,progress){
   for(const n of nodes.values()){
+    n.assessment=progress?.assessments?.[n.id];
+    n.issues=progress?.issues?.[n.id]||[];
+    n.documents=(n.deliverables||[]).filter(id=>progress?.documents?.[id])
+      .map(id=>({id,path:progress.documents[id]}));
     n.counts=progress?.counts[n.id]||{};
     n.revision=progress?.revisions?.[n.id]||0;
     n.total=Object.values(n.counts).reduce((sum,count)=>sum+count,0);
@@ -91,4 +95,23 @@ function applyProgress(nodes,progress){
   for(const n of nodes.values())n.checks=reviewReasons(n,nodes);
 }
 
-if (typeof module !== "undefined") module.exports = {taskRole,reviewReasons,relationshipGroups,indexGroups,projectFor,applyProgress};
+function judgment(row){
+  if(!row)return "";
+  if(row.applicability==="not-applicable")return "対象外";
+  if(row.applicability==="undecided")return "適用未判定";
+  if(row.confirmed)return "確定済み";
+  if(row.canFinalize)return "確定可能";
+  if(!row.canStart)return "着手保留";
+  return row.draftAvailable?"確定保留":"着手可能";
+}
+
+function groupedReasons(pairs){
+  const map=new Map();
+  for(const [id,code] of pairs){
+    if(!map.has(code))map.set(code,[]);
+    map.get(code).push(id);
+  }
+  return [...map];
+}
+
+if (typeof module !== "undefined") module.exports = {taskRole,reviewReasons,relationshipGroups,indexGroups,projectFor,applyProgress,judgment,groupedReasons};

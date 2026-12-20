@@ -1,24 +1,35 @@
-"""Check every configured project's aggregate counts before publishing to Pages."""
+"""Check every configured project's public data before publishing to Pages."""
 from datetime import datetime
 import json
+import os
 from pathlib import Path
 import re
-
-if __package__:
-    from .projects import BOARD, aggregate, items
-else:
-    from projects import BOARD, aggregate, items
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
+if not __package__:
+    sys.path.insert(0, str(HERE.parent))
+
+from scripts import assessment
+from scripts.projects import BOARD, aggregate, items
+
 PUBLIC = HERE.parent / "public"
-TASKS = {n["name"]: n["id"] for n in json.loads((PUBLIC / "generic.json").read_text())["nodes"]}
+MODEL = json.loads((PUBLIC / "generic.json").read_text())
+TASKS = {n["name"]: n["id"] for n in MODEL["nodes"]}
+DOCUMENTS = {g["id"] for g in MODEL["groups"]}
 STAGES = set(TASKS.values())
 STATUSES = {"Backlog", "Ready", "In progress", "In review", "Done", "Unknown"}
 SLUG = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 
 
-def validate(data):
-    if not isinstance(data, dict) or set(data) - {"updated", "counts", "revisions"}:
+def validate(data, profile=None):
+    fields = {"updated", "counts", "revisions"}
+    if profile and "repository" in profile:
+        fields.update({"assessments", "issues", "documents"})
+        assessment.check_details(data, profile, STAGES, DOCUMENTS)
+    if not isinstance(data, dict) or set(data) - fields:
         raise ValueError("Invalid snapshot")
     if not isinstance(data.get("counts"), dict) or not data["counts"]:
         raise ValueError("Missing task counts")
@@ -45,7 +56,7 @@ def project_files(projects, public):
     patterns = {"id": SLUG, "board": BOARD, "progress": rf"progress(?:-{SLUG})?\.json"}
     seen = {("id", "general")}
     for project in projects:
-        if not isinstance(project, dict) or set(project) - (set(patterns) | {"name", "baseline"}):
+        if not isinstance(project, dict) or set(project) - (set(patterns) | {"name", "baseline", "repository", "documents"}):
             raise ValueError("Invalid project configuration")
         if not isinstance(project.get("name"), str) or not project["name"].strip():
             raise ValueError("Missing project name")
@@ -57,6 +68,7 @@ def project_files(projects, public):
             if entry in seen:
                 raise ValueError(f"Duplicate project {key}")
             seen.add(entry)
+        assessment.check_profile(project)
         baseline = None
         if "baseline" in project:
             baseline = datetime.fromisoformat(project["baseline"])
@@ -72,13 +84,38 @@ def export(public=PUBLIC):
     projects = json.loads((public / "projects.json").read_text())
     targets = list(project_files(projects, public))
     # Fail before writing any files if one board is unavailable.
-    snapshots = {path: validate(aggregate(items(board), TASKS, STATUSES, baseline))
-                 for board, baseline, path in targets}
+    snapshots = {}
+    for project, (board, baseline, path) in zip(projects, targets):
+        cards = list(items(board))
+        data = aggregate(cards, TASKS, STATUSES, baseline)
+        if "repository" in project:
+            try:
+                data.update(assessment.detail_snapshot(project, cards, TASKS))
+            except Exception as exc:
+                # Schema errors can contain private data. Never log the exception text in Actions.
+                raise RuntimeError(f"Check project identity, records, version and read access ({type(exc).__name__})") from None
+        snapshots[path] = validate(data, project)
     for target, snapshot in snapshots.items():
         target.write_text(json.dumps(snapshot, indent=2, sort_keys=True) + "\n")
         count = sum(sum(group.values()) for group in snapshot["counts"].values())
         print(f"{target.name}: {count} cards")
 
 
+def export_in_actions():
+    # The existing Pages job runs this script with GH_TOKEN. Do not pass it to pip.
+    with TemporaryDirectory() as target:
+        subprocess.run([sys.executable, "-I", "-m", "pip", "install", "--only-binary=:all:",
+                        "--no-cache-dir", "--target", target, "-r", str(HERE.parent / "process/requirements.txt")],
+                       env={"PATH": os.environ["PATH"], "HOME": target}, check=True)
+        sys.path.insert(0, target)
+        try:
+            export()
+        finally:
+            sys.path.remove(target)
+
+
 if __name__ == "__main__":
-    export()
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        export_in_actions()
+    else:
+        export()

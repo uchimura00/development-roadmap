@@ -1,0 +1,26 @@
+name: Check shared process
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check process, skills and project automation
+        run: |
+          python3 -m venv "$RUNNER_TEMP/env"
+          source "$RUNNER_TEMP/env/bin/activate"
+          python -m pip install --only-binary=:all: -r process/requirements.txt
+          python -B -m unittest discover -s process/tests
+          python -B -m unittest discover -s tests
+          node --test tests/*.test.js
+          npm install --prefix "$RUNNER_TEMP/schema" --no-save --ignore-scripts --no-package-lock ajv@8.18.0
+          NODE_PATH="$RUNNER_TEMP/schema/node_modules" node --test process/tests/schema.cjs

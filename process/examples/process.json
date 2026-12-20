@@ -1,0 +1,135 @@
+{
+  "version": "0.1.0",
+  "phases": [
+    {
+      "id": "PH-02",
+      "name": "要件定義",
+      "purpose": "利用者に提供する機能と保証範囲を合意する。",
+      "inputs": ["利用目的", "利用シナリオ案", "制約と前提条件"],
+      "decisions": ["業務ルール", "機能要件", "受入条件"],
+      "deferredDecisions": ["指定のない実現方式", "画面の配置", "内部処理"],
+      "gate": "G02"
+    }
+  ],
+  "deliverables": [
+    {
+      "id": "DOC-02",
+      "name": "要件定義書",
+      "purpose": "要求と制約を関係者が確認できるようにする。",
+      "audience": ["利用者", "開発者"],
+      "sections": ["業務ルール", "機能一覧", "受入条件", "未決事項"],
+      "excludedContents": ["根拠のない技術指定", "試作の観測ログ"],
+      "qualityCriteria": ["各要求について根拠と合否条件を確認できる。"]
+    },
+    {
+      "id": "DOC-10",
+      "name": "調査・検証記録",
+      "purpose": "保証範囲の判断に使った観測結果を残す。",
+      "audience": ["企画者", "設計者"],
+      "sections": ["検証目的", "対象条件", "観測結果", "未検証範囲"],
+      "excludedContents": ["正式な方式選定"],
+      "qualityCriteria": ["観測した事実と考察が区別されている。"]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "R04",
+      "name": "業務ルールを定める",
+      "phase": "PH-02",
+      "deliverables": ["DOC-02"],
+      "applicability": "required",
+      "purpose": "許可や禁止を判断できるようにする。",
+      "inputs": ["利用シナリオ案", "制約と前提条件"],
+      "decisions": ["成立条件", "禁止事項", "例外時の扱い"],
+      "excludedDecisions": ["内部の判定手順"],
+      "outputs": ["業務ルール"],
+      "completionCriteria": ["各条件で許可する操作と禁止する操作を区別できる。"],
+      "reviewCriteria": ["未検証の条件を保証範囲に含めていないか。"]
+    },
+    {
+      "id": "R05",
+      "name": "機能要件を定義する",
+      "phase": "PH-02",
+      "deliverables": ["DOC-02"],
+      "applicability": "required",
+      "purpose": "誰が何を達成できるかを定義する。",
+      "decisions": ["利用者", "必要な動作", "個別の受入条件"],
+      "excludedDecisions": ["開発者が選択できる実現方式"],
+      "outputs": ["機能一覧と個別の受入条件"],
+      "completionCriteria": ["各機能の識別番号と判定可能な期待結果が揃っている。"],
+      "reviewCriteria": ["指定された制約と設計候補を区別したか。"]
+    },
+    {
+      "id": "R09",
+      "name": "要求の実現可能性を検証する",
+      "phase": "PH-02",
+      "deliverables": ["DOC-10"],
+      "applicability": "conditional",
+      "when": "技術上の不確実性が要求の保証範囲を左右する場合",
+      "purpose": "保証範囲を決める判断材料を得る。",
+      "inputs": ["利用シナリオ案", "制約と前提条件"],
+      "decisions": ["条件ごとの実現可否と未検証範囲"],
+      "excludedDecisions": ["要求の正式な確定", "製品の実現方式の採用"],
+      "outputs": ["条件別の検証結果"],
+      "completionCriteria": ["検証条件、観測結果、未検証の理由、要求への影響が記録されている。"],
+      "reviewCriteria": ["観測項目と保証したい内容が一致するか。"]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": "R04",
+      "to": "R05",
+      "timing": "start",
+      "applicability": "required",
+      "scope": "affected-requirements",
+      "requiredState": "draft",
+      "reason": "業務ルール案から機能の利用条件を整理できる。"
+    },
+    {
+      "from": "R04",
+      "to": "R05",
+      "timing": "finalize",
+      "applicability": "required",
+      "scope": "affected-requirements",
+      "requiredState": "confirmed",
+      "reason": "個別の受入条件は合意された業務ルールに従う。"
+    },
+    {
+      "from": "R09",
+      "to": "R04",
+      "timing": "finalize",
+      "applicability": "conditional",
+      "when": "検証対象の要求を業務ルールとして保証する場合",
+      "scope": "affected-requirements",
+      "requiredState": "verified",
+      "requiredOutcome": "supports",
+      "reason": "同じ観測項目、利用条件、環境で要求を裏付ける結果が必要。"
+    },
+    {
+      "from": "R05",
+      "to": "G02",
+      "timing": "start",
+      "applicability": "required",
+      "scope": "project",
+      "requiredState": "draft",
+      "reason": "機能一覧があればレビューの準備を始められる。"
+    },
+    {
+      "from": "R05",
+      "to": "G02",
+      "timing": "finalize",
+      "applicability": "required",
+      "scope": "project",
+      "requiredState": "confirmed",
+      "reason": "対象範囲の機能要件が合意されている必要がある。"
+    }
+  ],
+  "gates": [
+    {
+      "id": "G02",
+      "name": "要件定義の完了判定",
+      "approvalRequired": true,
+      "completionCriteria": ["対象範囲と受入条件に合意し、未決事項の扱いを記録した。"]
+    }
+  ]
+}

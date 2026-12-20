@@ -1,0 +1,14 @@
+{
+  "project": "example",
+  "processVersion": "0.1.0",
+  "documents": {
+    "DOC-02": "docs/Requirements.md",
+    "DOC-10": "docs/research/"
+  },
+  "applicability": {
+    "R09": {
+      "state": "applicable",
+      "reason": "通信が途切れた場合の保証範囲を決めるため。"
+    }
+  }
+}

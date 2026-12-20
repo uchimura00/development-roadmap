@@ -4,6 +4,13 @@
 
 [ロードマップ](https://uchimura00.github.io/development-roadmap/) · [進捗を非表示にする](https://uchimura00.github.io/development-roadmap/?project=general) · [更新履歴](https://github.com/uchimura00/development-roadmap/actions/workflows/pages.yml)
 
+## 共通ルールの正本
+
+- [工程・成果物・タスク・依存条件と判定記録の形式](process/README.md) と [共通ルールのテンプレート](templates/AGENTS.md.template) をこのリポジトリで管理する。
+- [要件定義のSkill](skills/requirements-engineering/SKILL.md) と [成果物レビューのSkill](skills/deliverable-review/SKILL.md) は同じ版を使用する。プロジェクト固有の要求・承認や調査結果は案件側で管理する。
+- 案件の `processVersion` は [定義の版](process/VERSION) に合わせ、配布するコードとSkillはGitコミットで固定する。更新時は案件の設定と記録を新しい版で検証し、AGENTS.md の共通部分と固定コミットを一緒に更新する。案件固有の追記は保持する。
+- 共通ルールを変更するPRでは、関連する定義・テンプレート・Skill・テストを合わせて見直す。[自動検査](.github/workflows/check.yml) で、公開データの形式と案件ごとの判定も確認する。
+
 ## 共通の図に進捗を重ねる
 
 [共通定義](process/) から `python3 scripts/build_roadmap.py` で `public/generic.json` を生成する。7工程・10成果物・48タスク・7工程判定と264件の依存条件がどのプロジェクトでも共通。共通定義を変更したら再生成し、テストで差分がないことを確認する。すべてを別文書にする必要はない。「進捗を表示」で登録済みプロジェクトを選んでも、選択中のタスクと表示位置は保たれる。初期表示は登録順の先頭。URLに `?project=ID` を付ければ同じ進捗を共有できる。

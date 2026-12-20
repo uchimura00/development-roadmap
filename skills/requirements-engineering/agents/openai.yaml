@@ -1,0 +1,4 @@
+interface:
+  display_name: "要件定義"
+  short_description: "要求と設計候補を切り分け、解釈で合否が変わる点を具体例で確認する"
+  default_prompt: "$requirements-engineering を使い、要求と受入条件を整理し、解釈によって合否が変わる点があれば具体例と確認事項を示してください。"

@@ -1,0 +1,70 @@
+{
+  "project": "example",
+  "processVersion": "0.1.0",
+  "nodes": {
+    "P01": { "state": "confirmed", "criteriaMet": true },
+    "P02": { "state": "confirmed", "criteriaMet": true },
+    "R01": { "state": "confirmed", "criteriaMet": true, "revision": "r1" },
+    "R02": { "state": "confirmed", "criteriaMet": true, "revision": "r1" },
+    "R03": { "state": "confirmed", "criteriaMet": true, "revision": "r1" },
+    "R04": { "state": "confirmed", "criteriaMet": true, "revision": "r2" },
+    "R05": { "state": "draft", "criteriaMet": true },
+    "R09": { "state": "confirmed", "criteriaMet": true, "revision": "r3" }
+  },
+  "dependencies": {
+    "R01:R03:finalize": { "reviewedRevision": "r1" },
+    "R02:R04:finalize": { "reviewedRevision": "r1" },
+    "R03:R04:finalize": { "reviewedRevision": "r1" },
+    "R09:R04:finalize": {
+      "applicability": "not-applicable",
+      "reason": "誰が編集できるかの業務ルールは復元試験の結果に依存しない。"
+    },
+    "R04:R05:finalize": { "reviewedRevision": "r2" }
+  },
+  "requirements": {
+    "REQ-01": {
+      "dependencies": {
+        "R09:R05:finalize": {
+          "applicability": "applicable",
+          "reason": "通常終了後に入力を復元できるか確認する。",
+          "reviewedRevision": "r3",
+          "checks": [
+            { "observation": "入力内容の復元", "condition": "通常終了後", "environment": "端末A" }
+          ]
+        }
+      }
+    },
+    "REQ-02": {
+      "dependencies": {
+        "R09:R05:finalize": {
+          "applicability": "applicable",
+          "reason": "強制終了後に入力を復元できるか確認する。",
+          "reviewedRevision": "r3",
+          "checks": [
+            { "observation": "入力内容の復元", "condition": "強制終了後", "environment": "端末A" }
+          ]
+        }
+      }
+    }
+  },
+  "evidence": [
+    {
+      "source": "R09",
+      "revision": "r3",
+      "requirement": "REQ-01",
+      "observation": "入力内容の復元",
+      "condition": "通常終了後",
+      "environment": "端末A",
+      "result": "supports"
+    },
+    {
+      "source": "R09",
+      "revision": "r3",
+      "requirement": "REQ-02",
+      "observation": "入力内容の復元",
+      "condition": "強制終了後",
+      "environment": "端末A",
+      "result": "inconclusive"
+    }
+  ]
+}

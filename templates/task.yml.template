@@ -1,0 +1,19 @@
+name: 成果物タスク
+description: タスクを選ぶと、成果物・工程・該当するマイルストーン・進捗図に反映します。
+body:
+  - type: dropdown
+    id: task
+    attributes:
+      label: タスク
+      description: 共通定義のタスクを選び、今回の担当範囲をタイトルに書いてください。工程判定は既存の専用Issueを使います。
+      options:
+@OPTIONS@
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: 完了条件
+      description: 対象とする要求・成果物・確認方法を書いてください。共通定義の着手条件と確定条件を分けて確認します。
+    validations:
+      required: true

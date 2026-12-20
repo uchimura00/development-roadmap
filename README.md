@@ -91,7 +91,22 @@ python3 scripts/export.py
 python3 -m http.server --bind 127.0.0.1 --directory public 8276
 ```
 
-## プロジェクトを追加する
+## 新しい個人プロジェクトの初期構築
+
+Git、認証済みの GitHub CLI、Python 3.11 以降と `process/requirements.txt` の依存を使用する。共通リポジトリの配布済みコミットから実行する。まず以下のように作成計画を確認する。
+
+```sh
+python3 automation/initialize.py OWNER/sample-app --slug sample-app --title "Sample App" --directory ../sample-app
+```
+
+- 同じコマンドに `--apply` を追加すると、個人の新規非公開リポジトリとProject、カンバン、5列のStatus、工程・成果物・タスク・工程判定、8つのマイルストーンと初期Issueを作成する。既存の案件ディレクトリは使用しない。非公開の空リポジトリを別途用意した場合は `--empty-repo-id 数値ID` で指定できる。
+- 公開Projectを希望するときだけ `--public-project` を指定する。公開Pagesへの登録は別に選ぶ。既定は登録なし。`--catalog counts` は件数と更新順、`--catalog details` は判定とIssue・PRの番号・リンクも含め、公開用の設定ファイルに追記する。公開する前に集計結果・表示内容を確認し、共通リポジトリの変更をコミットしてpushする。
+- 初期化は1つの共通タスク・工程判定に1件のIssueを対応付ける。条件付き作業は未判定で開始する。別案件の確定記録や承認、要件本文は複製しない。同期の開始前にIssueを登録し、旧案件の進捗と混ざらないようにする。
+- 通信などで中断した場合は、同じディレクトリ・同じ引数で再実行する。`.git/roadmap-init.json` と既存のIssue末尾にある識別子を参照する。別のIssueの混在や初回push後の再初期化は拒否する。
+- 採用版をGitサブモジュールで固定し、AGENTS.md と2つのSkill、Issue・PRテンプレート、連携用のActionsを準備する。初回は案件側で `git submodule update --init` を実行する。共通リポジトリをフォークして使用する場合は `--shared OWNER/REPO` を指定する。
+- Actions Secretの値は生成・転送しない。下記の同期設定を確認し、案件の `PROJECT_SYNC_TOKEN` を登録する。公開側の `PROJECT_READ_TOKEN` にも新規案件の読み取り権限が必要になる。案件の作業開始前にProjectのStatus同期と手動ワークフロー実行を確認する。
+
+## プロジェクトを手動で追加する
 
 1. GitHub Projects に単一選択の「タスク」を作り、選択肢を `process/tasks.json` のタスク名に合わせる。工程判定を集計する場合は単一選択の「工程判定」欄を用意し、`process/gates.json` の名前を使う。Status は Backlog、Todo、In progress、In review、Done を使用する。公開用の集計では Todo を従来の Ready と同じ「着手予定」にまとめる。
 2. 公開してよいプロジェクト名とURLを `public/projects.json` に登録する。id、board、progress はそれぞれ一意にする。general は進捗非表示用。初期登録時の更新を警告から除外する場合だけ、baseline にタイムゾーン付きの集計開始日時を設定する。

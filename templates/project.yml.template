@@ -1,0 +1,20 @@
+name: Sync project
+on:
+  issues:
+    types: [opened, assigned, reopened, closed, edited, status_changed]
+  issue_comment:
+    types: [created, edited, deleted]
+  pull_request_target:
+    branches: [main]
+    types: [opened, edited, reopened, ready_for_review, converted_to_draft, closed]
+  pull_request_review:
+    types: [submitted, dismissed]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sync:
+    if: github.repository == '@REPO@'
+    uses: @SHARED@/.github/workflows/sync-project.yml@@PIN@
+    secrets:
+      PROJECT_SYNC_TOKEN: ${{ secrets.PROJECT_SYNC_TOKEN }}

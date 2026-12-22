@@ -81,24 +81,33 @@ def project_files(projects, public):
         yield project["board"], baseline, target
 
 
+def snapshot_for(project, board, baseline):
+    cards = list(items(board))
+    data = aggregate(cards, TASKS, STATUSES, baseline)
+    if "repository" in project:
+        data.update(assessment.detail_snapshot(project, cards, TASKS))
+        data.update(impact.snapshot(project, cards, TASKS))
+    return validate(data, project)
+
+
 def export(public=PUBLIC):
     projects = json.loads((public / "projects.json").read_text())
     targets = list(project_files(projects, public))
-    # Fail before writing any files if one board is unavailable.
+    # Validate the entire catalog before writing. A private read failure is local to one board.
     snapshots = {}
     for project, (board, baseline, path) in zip(projects, targets):
-        cards = list(items(board))
-        data = aggregate(cards, TASKS, STATUSES, baseline)
-        if "repository" in project:
-            try:
-                data.update(assessment.detail_snapshot(project, cards, TASKS))
-                data.update(impact.snapshot(project, cards, TASKS))
-            except Exception as exc:
-                # Schema errors can contain private data. Never log the exception text in Actions.
-                raise RuntimeError(f"Check project identity, records, version and read access ({type(exc).__name__})") from None
-        snapshots[path] = validate(data, project)
+        try:
+            snapshots[path] = snapshot_for(project, board, baseline)
+        except Exception as exc:
+            # Never publish stale data or exception messages containing private fields.
+            print(f"::warning::{project['id']} の集計を保留しました ({type(exc).__name__})")
+            snapshots[path] = {"unavailable": True}
+    if not any("counts" in s for s in snapshots.values()):
+        raise RuntimeError("No project could be read. Check project settings and read access.")
     for target, snapshot in snapshots.items():
         target.write_text(json.dumps(snapshot, indent=2, sort_keys=True) + "\n")
+        if "counts" not in snapshot:
+            continue
         count = sum(sum(group.values()) for group in snapshot["counts"].values())
         print(f"{target.name}: {count} cards")
 

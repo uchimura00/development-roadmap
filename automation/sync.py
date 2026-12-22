@@ -39,9 +39,11 @@ ISSUE_QUERY = """
 query($owner:String!, $name:String!, $number:Int!) {
   repository(owner:$owner,name:$name) {
     issue(number:$number) {
-      id closed stateReason milestone{id} assignees(first:1){totalCount}
+      id body closed stateReason milestone{id} assignees(first:1){totalCount}
       projectItems(first:50,includeArchived:true) {
         nodes { id isArchived project{id}
+          task:fieldValueByName(name:"タスク"){...on ProjectV2ItemFieldSingleSelectValue{name}}
+          gate:fieldValueByName(name:"工程判定"){...on ProjectV2ItemFieldSingleSelectValue{name}}
           status:fieldValueByName(name:"Status"){
             ...on ProjectV2ItemFieldSingleSelectValue{name}
           }
@@ -106,9 +108,13 @@ def set_field(item, name, option):
     }""", project=PROJECT, item=item, field=FIELDS[name], option=option)
 
 
-def classify(issue, item, body):
+def task_name(body):
     match = re.search(r"^### タスク\s*\n([^\n]+)", body or "", re.M)
-    name = match.group(1).strip() if match else None
+    return match.group(1).strip() if match else None
+
+
+def classify(issue, item, body):
+    name = task_name(body)
     if name not in CONFIG["stages"]:
         return
     task, phase = CONFIG["stages"][name]
@@ -164,10 +170,17 @@ def sync(number, event):
     card = next((c for c in issue["projectItems"]["nodes"] if c["project"]["id"] == PROJECT), None)
     if card and card["isArchived"]:
         return
+    body = issue.get("body", (event.get("issue") or {}).get("body"))
+    assigned = card and (card.get("task") or card.get("gate"))
+    if not assigned and task_name(body) not in CONFIG["stages"]:
+        print(f"::warning::Issue #{number} は未分類です。「タスク」を選択してください。")
+        return
     item = card["id"] if card else add_item(issue["id"])
     current = ((card or {}).get("status") or {}).get("name")
-    if "issue" in event and event["action"] == "opened":
-        classify(issue, item, event["issue"].get("body"))
+    if not assigned:
+        classify(issue, item, body)
+    if "issue" in event and event["action"] == "edited":
+        return
     target = status(issue, event, current)
     if target and current != target:
         set_field(item, "Status", STATUSES[target])
@@ -180,7 +193,10 @@ def handle(event):
         if pr["base"]["ref"] == "main":
             for number in closing_issues(pr["number"]):
                 sync(number, event)
-    # Native status sync and text edits only request a fresh read of the board.
+    # A corrected form can fill missing fields. Never overwrite manual classifications.
+    elif ("issue" in event and event["action"] == "edited"
+          and task_name(event["issue"].get("body")) in CONFIG["stages"]):
+        sync(event["issue"]["number"], event)
     elif "issue" in event and event["action"] in {"opened", "assigned", "reopened", "closed"}:
         sync(event["issue"]["number"], event)
 

@@ -35,7 +35,7 @@
 ## 進捗管理
 
 1. カンバンのカードで「工程」「成果物」「タスク」を選び、Status を変更する。下書きでも集計できる。
-2. カンバンに合わせて未着手は緑、着手予定は青、進行中は黄、レビュー中は紫、完了はオレンジで示す。各状態には記号と文字も添える。工程ごとのバーは完了率を示す。タスクを選ぶと参照元と後続の作業を確認できる。関連カードへのリンクでカンバンを絞り込める。
+2. カンバンに合わせて未着手は緑、着手予定は青、進行中は黄、レビュー中は紫、完了はオレンジで示す。各状態には記号と文字も添える。全体と工程ごとのバーは、適用対象Issueの完了率を示す。適用未判定と対象外は分母・分子の両方から除き、凡例にそれぞれ件数を表示する。判定を使わない案件では集計対象の全カードを数える。タスクを選ぶと参照元と後続の作業を確認できる。関連カードへのリンクでカンバンを絞り込める。
 3. Issueとの同期を有効にしたProjectでは、カンバンの列移動でIssue Statusが変わると自動で再集計する。Issue・PR・レビューの対象イベントでも更新する。下書きカードの移動、タスクの付け替えなどIssueに変更がない操作は [Update roadmap](https://github.com/uchimura00/development-roadmap/actions/workflows/pages.yml) の「Run workflow」で main を実行する。定期実行は行わない。開いたページは5分ごとに公開済みの集計を再取得する。この再取得でActionsは起動しない。
 
 「タスク」と「工程判定」のどちらか一方を設定したアーカイブ外のカードが集計対象。工程の区分は public/generic.json のタスク定義に従う。複数のカードがあれば、全件完了で完了、それ以外は進行中、レビュー中、着手予定、未着手、状態未設定の順に表示する。未登録の枠は進捗率に含めない。図の線は参照関係の代表例で、着手を自動制限しない。
@@ -46,7 +46,7 @@
 
 - 色付きのステータスはカンバンの進捗。着手予定（Todo）は作業の予定を示す。着手可能かは共通定義の判定で確認する。
 - 対象外・適用未判定を先に区別する。着手保留の理由は確定時にも必要なため、着手欄に一度だけ示す。着手条件を満たした草案があり確定条件が不足しているときは「確定保留」、条件が揃っても確定記録がなければ「確定可能」と表示する。
-- 「要再確認」は更新順による注意。判定記録で確定済みでも表示されることがある。判定記録だけを更新した場合や、同期と前後して更新が遅れた場合は Update roadmap を手動で再実行する。
+- 「要再確認」は更新順による注意。判定記録で確定済みでも表示されることがある。判定記録の自動コミット後は共通側が再集計を依頼する。記録を手動で直接編集した場合や再集計が失敗した場合は Update roadmap を実行する。
 
 ## 完了後の確認
 
@@ -79,7 +79,7 @@
 
 Update roadmap は main での手動実行、連携元からの workflow_dispatch、公開ファイル・集計処理・テストの変更で動作する。Actions の集計スクリプトは一時ディレクトリに `process/requirements.txt` の依存を導入する。インストール用プロセスには認証情報を渡さない。ビルド時に GitHub Projects を直接読み取り、全プロジェクトの集計を検証してから Pages に公開する。進捗のコミットは作成しない。
 
-Actions Secret の `PROJECT_READ_TOKEN` は集計ステップだけで使用する。対象の Project と紐づく非公開 Issue を読み取れる権限が必要。個人所有の Project と非公開 Issue を組み合わせる場合は専用の期限付きトークン（classic）の `read:project` と `repo` を使用する。[repo は書き込みも可能](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps)なので、トークンの値はログやリポジトリに残さず、ワークフローと集計コードの変更を確認する。Issue 本文・タイトル・担当者は取得しない。明示的な参照の判定に限り、候補となる未完了・マージ済みPRの本文をメモリ上で照合する。Issue・PRのタイトルや本文、個別の更新日時は公開しない。読み取れない項目、集計が空、タスク名の不一致などがあると公開を中止し、前回の表示を維持する。
+Actions Secret の `PROJECT_READ_TOKEN` は集計ステップだけで使用する。対象の Project と紐づく非公開 Issue を読み取れる権限が必要。個人所有の Project と非公開 Issue を組み合わせる場合は専用の期限付きトークン（classic）の `read:project` と `repo` を使用する。[repo は書き込みも可能](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps)なので、トークンの値はログやリポジトリに残さず、ワークフローと集計コードの変更を確認する。Issue 本文・タイトル・担当者は取得しない。明示的な参照の判定に限り、候補となる未完了・マージ済みPRの本文をメモリ上で照合する。Issue・PRのタイトルや本文、個別の更新日時は公開しない。読み取れない項目、空の集計、タスク名の不一致などがあると、その案件だけを取得不可とし、他の案件を公開する。取得不可の案件は理由や旧データを含めず依存関係だけを表示する。公開先の重複など一覧全体の不整合や全件の取得失敗時はデプロイを中止する。
 
 テストはオフラインで実行できる。実データの取得には、対象を読み取れる GitHub CLI のログインが必要。
 
@@ -99,12 +99,12 @@ Git、認証済みの GitHub CLI、Python 3.11 以降と `process/requirements.t
 python3 automation/initialize.py OWNER/sample-app --slug sample-app --title "Sample App" --directory ../sample-app
 ```
 
-- 同じコマンドに `--apply` を追加すると、個人の新規非公開リポジトリとProject、カンバン、5列のStatus、工程・成果物・タスク・工程判定、8つのマイルストーンと初期Issueを作成する。既存の案件ディレクトリは使用しない。非公開の空リポジトリを別途用意した場合は `--empty-repo-id 数値ID` で指定できる。
+- 同じコマンドに `--apply` を追加すると、個人の新規非公開リポジトリとProject、カンバン・Roadmap・タスク一覧・Projectの運用ガイド、開始日・終了日・見積工数（時間）・優先度、5列のStatus、工程・成果物・タスク・工程判定、8つのマイルストーンと初期Issueを作成する。既存の案件ディレクトリは使用しない。非公開の空リポジトリを別途用意した場合は `--empty-repo-id 数値ID` で指定できる。
 - 公開Projectを希望するときだけ `--public-project` を指定する。公開Pagesへの登録は別に選ぶ。既定は登録なし。`--catalog counts` は件数と更新順、`--catalog details` は判定とIssue・PRの番号・リンクも含め、公開用の設定ファイルに追記する。公開する前に集計結果・表示内容を確認し、共通リポジトリの変更をコミットしてpushする。
 - 初期化は1つの共通タスク・工程判定に1件のIssueを対応付ける。条件付き作業は未判定で開始する。別案件の確定記録や承認、要件本文は複製しない。同期の開始前にIssueを登録し、旧案件の進捗と混ざらないようにする。
 - 通信などで中断した場合は、同じディレクトリ・同じ引数で再実行する。`.git/roadmap-init.json` と既存のIssue末尾にある識別子を参照する。別のIssueの混在や初回push後の再初期化は拒否する。
 - 採用版をGitサブモジュールで固定し、AGENTS.md と2つのSkill、Issue・PRテンプレート、連携用のActionsを準備する。初回は案件側で `git submodule update --init` を実行する。共通リポジトリをフォークして使用する場合は `--shared OWNER/REPO` を指定する。
-- Actions Secretの値は生成・転送しない。下記の同期設定を確認し、案件の `PROJECT_SYNC_TOKEN` を登録する。公開側の `PROJECT_READ_TOKEN` にも新規案件の読み取り権限が必要になる。案件の作業開始前にProjectのStatus同期と手動ワークフロー実行を確認する。
+- Actions Secretの値は生成・転送しない。下記の同期設定を確認し、案件の `PROJECT_SYNC_TOKEN` を登録する。公開側の `PROJECT_READ_TOKEN` にも新規案件の読み取り権限が必要になる。作成後に[画面で行う仕上げと接続確認](templates/operations.md)を行う。APIで作成するビューとは別に、Roadmapの日付・工程、カンバンの優先度順、組み込みワークフローを画面で設定する。
 
 ## プロジェクトを手動で追加する
 
@@ -129,6 +129,8 @@ python3 automation/initialize.py OWNER/sample-app --slug sample-app --title "Sam
 同じ所有者のリポジトリとProjectで、各列の名前をIssue Statusに合わせる。既存のカードとIssueの進捗を照合し、Projectの Workflows → Statuses → [Sync with issue status](https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/about-issue-statuses#syncing-statuses-with-projects) をオンにする。既存の差異は自動解消されない。Doneへの移動はIssueを閉じ、Doneから作業中の列に戻すと再オープンする。
 
 GitHubがカンバンとIssueを双方向に同期する。`issues.status_changed` ではカンバンに書き戻さず再集計を依頼する。開閉を伴う場合は closed / reopened 側で処理する。Todo を使用するProjectでは再オープン時の移動先を維持する。旧設定の Ready も利用できるが、同名のIssue Statusがなければその列への移動では通知されない。
+
+標準の Pull request linked to issue はオフにする。途中PRの `Refs` は進捗を移動しない。作業開始時は担当者を設定するか In progress に移動する。完了リンクのあるPRの状態は共通側で扱う。
 
 共通の同期処理は `automation/sync.py`、テストは `tests/test_sync.py`、実行手順は `.github/workflows/sync-project.yml` に置く。呼び出し元のリポジトリでジョブが実行される。Issue名、本文、カードのID、認証情報は公開データに含めない。
 
@@ -158,6 +160,12 @@ jobs:
       PROJECT_SYNC_TOKEN: ${{ secrets.PROJECT_SYNC_TOKEN }}
 ```
 
-同期処理は呼び出しで指定したコミットから、設定は連携元の main から取得する。PRで提案されたコードは実行しない。同期後に Update roadmap を起動し、各Projectを再集計する。Issue本文の編集時と手動実行時にはカンバンの状態を変えずに更新を依頼する。定期実行は行わない。
+同期処理は呼び出しで指定したコミットから、設定は連携元の main から取得する。PRで提案されたコードは実行しない。同期後に Update roadmap を起動し、各Projectを再集計する。手動実行時には状態を変更しない。フォームを使わず未分類のまま作成したIssueは警告し、本文の「### タスク」の次の行にタスク名を記入した時点で未分類のカードを補完する。既に分類済みのカードの手動指定は維持する。定期実行は行わない。
 
 共通処理を変更するときは `python3 -m unittest discover -s tests` を実行し、各連携元の `uses` のSHAを更新する。公開ページの表示だけを変更した場合、SHAの更新は不要。
+
+## 最終PRの確定と再集計
+
+案件側は [呼び出し設定](templates/confirm.yml.template) と同じ版のサブモジュールを使う。共通の [確定処理](.github/workflows/confirm-reviewed.yml) が最新レビュー、完了リンク、同タスクの全Issue、判定条件を照合し、変更のあったときだけ判定記録をコミットして公開更新を依頼する。案件側のトークンには判定記録の書き込みも必要。ページ更新の処理は共通側に置く。
+
+分類のないカードは警告し、対象タスクをフォームから特定できるときはそのタスクの確定のみを保留する。分類が不明なカードを完了の根拠には使わない。読み取り不能や矛盾する分類は自動確定を止める。再確認や復旧の手順は[案件用の運用手順](templates/operations.md)を参照する。

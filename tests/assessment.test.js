@@ -1,6 +1,17 @@
 const {test}=require("node:test");
 const assert=require("node:assert/strict");
-const {applyProgress,judgment,groupedReasons,relationshipGroups}=require("../public/model.js");
+const {applyProgress,judgment,groupedReasons,relationshipGroups,progressTotals}=require("../public/model.js");
+
+test("count applicable issues while separating excluded and undecided",()=>{
+  const data=[
+    {assessment:{applicability:"undecided"}, counts:{Done:1,Backlog:2}},
+    {assessment:{applicability:"not-applicable"}, counts:{Done:2}},
+    {assessment:{applicability:"applicable"}, counts:{Done:2,Backlog:1}},
+    {counts:{Ready:1}}
+  ];
+  assert.deepEqual(progressTotals(data),{total:4,totals:{Done:2,Backlog:1,Ready:1},excluded:2,undecided:3});
+  assert.equal(progressTotals(data.slice(0,2)).total,0);
+});
 const model=require("../public/generic.json");
 
 test("board completion and confirmation remain independent across project switches",()=>{

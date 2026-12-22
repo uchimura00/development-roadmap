@@ -8,6 +8,12 @@ from automation.sync import graphql
 COLORS = ["BLUE", "PURPLE", "YELLOW", "ORANGE", "PINK", "GRAY", "GREEN"]
 STATUS = {"Backlog": "GREEN", "Todo": "BLUE", "In progress": "YELLOW",
           "In review": "PURPLE", "Done": "ORANGE"}
+PLANNING = {"開始日": "DATE", "終了日": "DATE", "見積工数（時間）": "NUMBER"}
+PRIORITY = {"P0": "RED", "P1": "ORANGE", "P2": "YELLOW"}
+BOARD_FIELDS = ["Title", "Assignees", "Status", "Linked pull requests", "Sub-issues progress",
+                "優先度", "見積工数（時間）", "工程", "成果物"]
+TABLE_FIELDS = ["Title", "工程", "Status", "優先度", *PLANNING, "成果物", "Assignees",
+                "Milestone", "Linked pull requests"]
 
 
 def api(path, **body):
@@ -43,9 +49,11 @@ def board_info(project):
     return graphql("""query($id:ID!){node(id:$id){...on ProjectV2{
         id number url title public owner{...on User{login}}
         repositories(first:10){nodes{nameWithOwner}}
-        views(first:20){nodes{id layout name}}
+        readme
+        views(first:20){nodes{id number layout name}}
         fields(first:50){nodes{
-          ...on ProjectV2SingleSelectField{id name options{id name color description}}
+          ...on ProjectV2FieldCommon{id name dataType}
+          ...on ProjectV2SingleSelectField{options{id name color description}}
         }}
     }}}""", id=project)["node"]
 
@@ -88,6 +96,8 @@ def ensure_fields(board, definitions):
                      "singleSelectOptions": choices})
             continue
         field = fields[name]
+        if field.get("dataType") != "SINGLE_SELECT":
+            raise ValueError("フィールドの形式が異なります " + name)
         current = {opt["name"]: opt["id"] for opt in field["options"]}
         if set(current) == {c["name"] for c in choices}:
             continue
@@ -99,6 +109,77 @@ def ensure_fields(board, definitions):
         }""", v={"fieldId": field["id"], "singleSelectOptions": values})
     refreshed = board_info(board["id"])
     return {f["name"]: f for f in refreshed["fields"]["nodes"] if f and f["name"] in definitions}
+
+
+def planning_fields(board):
+    fields = {f["name"]: f for f in board["fields"]["nodes"]}
+    for name, kind in PLANNING.items():
+        if name in fields:
+            if fields[name]["dataType"] != kind:
+                raise ValueError("日程・見積の形式が異なります " + name)
+            continue
+        graphql("""mutation($v:CreateProjectV2FieldInput!){
+          createProjectV2Field(input:$v){projectV2Field{...on ProjectV2FieldCommon{id}}}
+        }""", v={"projectId": board["id"], "name": name, "dataType": kind})
+
+
+def view(board, name, layout, columns=None):
+    matches = [v for v in board["views"]["nodes"] if v["name"] == name]
+    if not matches and layout == "BOARD_LAYOUT":
+        matches = [v for v in board["views"]["nodes"] if v["layout"] == layout]
+    if len(matches) > 1 or matches and matches[0]["layout"] != layout:
+        raise ValueError("既存ビューを確認してください " + name)
+    values = {"name": name, "layout": layout}
+    if columns:
+        ids = {f["name"]: f["id"] for f in board["fields"]["nodes"]}
+        values["configuration"] = {"visibleFieldIds": [ids[col] for col in columns]}
+    if matches:
+        if columns:
+            graphql("""mutation($v:UpdateProjectV2ViewInput!){
+              updateProjectV2View(input:$v){projectV2View{id}}
+            }""", v={"viewId": matches[0]["id"], "configuration": values["configuration"]})
+        return matches[0]["number"]
+    result = graphql("""mutation($v:CreateProjectV2ViewInput!){
+      createProjectV2View(input:$v){projectV2View{number}}
+    }""", v={"projectId": board["id"], **values})
+    return result["createProjectV2View"]["projectV2View"]["number"]
+
+
+def planning_views(board):
+    urls = {}
+    for name, layout, columns in [("カンバン", "BOARD_LAYOUT", BOARD_FIELDS),
+                                  ("Roadmap", "ROADMAP_LAYOUT", None),
+                                  ("タスク一覧", "TABLE_LAYOUT", TABLE_FIELDS)]:
+        number = view(board, name, layout, columns)
+        urls[name] = f'{board["url"]}/views/{number}'
+    return urls
+
+
+def project_guide(board, urls):
+    if board.get("readme"):
+        return
+    links = " ・ ".join(f"[{name}]({url})" for name, url in urls.items())
+    guide = f"""## タスクと日程の管理
+
+{links}
+
+- 一覧で開始日・終了日・見積工数（時間）・優先度を入力し、Roadmapで工程別の予定を確認します。P0が最優先、P1が通常、P2が低です。
+- Backlogは未着手、Todoは着手予定です。着手時はIn progressに移動します。追加作業には「成果物タスク」フォームを使い、既存のタスクを選びます。
+- 途中のPRには `Refs #番号`、完了条件を満たす最終PRには `Closes #番号` を記載します。レビュー可能な完了リンク付きPRはIn reviewになります。
+- Doneへの移動はIssueを閉じます。判定記録の確定と工程判定の承認は別途確認します。工程判定は対象版・判断者・根拠・結果を記録してから手動で閉じます。
+- 進捗率は適用対象のIssueを集計します。未判定と対象外を完了扱いにしません。"""
+    graphql("""mutation($v:UpdateProjectV2Input!){
+      updateProjectV2(input:$v){projectV2{id}}
+    }""", v={"projectId": board["id"], "readme": guide})
+
+
+def prepare_planning(project):
+    planning_fields(board_info(project))
+    board = board_info(project)
+    urls = planning_views(board)
+    project_guide(board, urls)
+    board["links"] = urls
+    return board
 
 
 def milestones(repo, names):

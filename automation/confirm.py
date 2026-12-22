@@ -14,7 +14,7 @@ from pathlib import Path
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from automation import evaluate, validate
-from automation.sync import graphql
+from automation.sync import graphql, task_name
 
 
 STATE = ".github/roadmap/state.json"
@@ -49,7 +49,7 @@ BOARD = """query($project:ID!, $after:String) {
           ...on ProjectV2ItemFieldSingleSelectValue{name field{...on ProjectV2SingleSelectField{id}}}
         }
         gate:fieldValueByName(name:"工程判定"){...on ProjectV2ItemFieldSingleSelectValue{name}}
-        content{...on Issue{number state stateReason repository{nameWithOwner}}}
+        content{...on Issue{number body state stateReason repository{nameWithOwner}}}
       }
     }
   }}
@@ -141,6 +141,14 @@ def task_issues(data, config, items):
         task = item["task"]
         if not task and item["gate"]:
             continue
+        if not task:
+            number = issue["number"]
+            print(f"::warning::Issue #{number} のタスク分類を確認してください")
+            # A known sibling with missing fields blocks its own task only.
+            expected = names.get(task_name(issue.get("body")))
+            if expected:
+                groups[expected][number] = False
+            continue
         if (not task or task["field"]["id"] != config["fields"]["タスク"]
                 or task["name"] not in names or item["gate"]):
             raise ValueError(f'Issue #{issue["number"]} のタスク分類を確認してください')
@@ -213,8 +221,20 @@ def commit(repo, head, number, state, tasks):
     return graphql(COMMIT, input=request)["createCommitOnBranch"]["commit"]["oid"]
 
 
+def check_project(repo, data):
+    _, config, state, _ = snapshot(repo, "main")
+    groups = task_issues(data, config, board_items(config["id"]))
+    result = evaluate.evaluate(data, config, state)
+    count = sum(row["confirmed"] for row in result["nodes"].values())
+    print(f"事前確認（書き込みなし）　Project のタスク {len(groups)} 件、確定済み {count} 件")
+
+
 def run(repo, number, apply=False):
     data = validate.load_process(validate.PROCESS_DIR)
+    if number is None:
+        if apply:
+            raise ValueError("反映にはマージ済みPR番号が必要です")
+        return check_project(repo, data)
     for attempt in range(3):
         pr = repository(repo, PULL, number=number)["pullRequest"]
         targets = reviewed(repo, pr)
@@ -225,11 +245,7 @@ def run(repo, number, apply=False):
             continue
         if not targets:
             if not apply:
-                _, config, state, _ = snapshot(repo, "main")
-                groups = task_issues(data, config, board_items(config["id"]))
-                result = evaluate.evaluate(data, config, state)
-                count = sum(row["confirmed"] for row in result["nodes"].values())
-                print(f"事前確認（書き込みなし）　Project のタスク {len(groups)} 件、確定済み {count} 件")
+                check_project(repo, data)
             print(f"PR #{number} 対象外　最終版の完了確認と完了した Closes 対象が揃っていません")
             return
         revision = pr["mergeCommit"]["oid"]
@@ -252,11 +268,15 @@ def run(repo, number, apply=False):
             time.sleep(1)
             continue
         print("確定済み", *tasks, oid)
-        return
+        return oid
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args()
-    run(os.environ["GITHUB_REPOSITORY"], int(os.environ["PR_NUMBER"]), args.apply)
+    pr = os.environ["PR_NUMBER"].strip()
+    updated = run(os.environ["GITHUB_REPOSITORY"], int(pr) if pr else None, args.apply)
+    if updated and os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+            output.write("changed=true\n")

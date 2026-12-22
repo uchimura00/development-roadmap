@@ -85,6 +85,23 @@ function phaseLayout(rows,selected){
     .filter(row=>row.some(Boolean)));
 }
 
+function progressTotals(group){
+  const totals={};
+  let undecided=0,excluded=0,total=0;
+  for(const n of group){
+    const scope=n.assessment?.applicability;
+    for(const [status,count] of Object.entries(n.counts)){
+      if(scope==="undecided")undecided+=count;
+      else if(scope==="not-applicable")excluded+=count;
+      else {
+        totals[status]=(totals[status]||0)+count;
+        total+=count;
+      }
+    }
+  }
+  return {totals,total,undecided,excluded};
+}
+
 function summarize(counts){
   const total=Object.values(counts).reduce((sum,count)=>sum+count,0);
   if(!total)return "empty";
@@ -127,4 +144,4 @@ function groupedReasons(pairs){
   return [...map];
 }
 
-if (typeof module !== "undefined") module.exports = {phaseLayout,taskRole,reviewReasons,relationshipGroups,indexGroups,projectFor,applyProgress,judgment,groupedReasons};
+if (typeof module !== "undefined") module.exports = {phaseLayout,taskRole,reviewReasons,relationshipGroups,indexGroups,projectFor,applyProgress,judgment,groupedReasons,progressTotals};

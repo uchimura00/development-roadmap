@@ -28,12 +28,6 @@ function badge(parent,status,suffix=""){
   const [cls,icon,label]=palette[status];
   return add(parent,"span","badge "+cls,icon+" "+label+suffix);
 }
-function sum(items){return items.reduce((total,n)=>total+n,0)}
-function aggregate(group){
- const totals={};
- for(const n of group)for(const [status,count] of Object.entries(n.counts))totals[status]=(totals[status]||0)+count;
- return totals;
-}
 function warning(parent,n) {
   if (!n.checks.length) return;
   const changed = n.checks[0].newer;
@@ -49,10 +43,10 @@ function statusLine(parent,n,compact=false){
   b.onclick=()=>inspect(n.id);
 }
 function counters(){
-  const all=aggregate(nodes.values()),count=sum(Object.values(all));
-  if(tracked&&count){
-    $("ratio").textContent="Issue完了 "+(all.Done||0)+" / "+count+" 件";
-    add($("ratio"),"strong","",Math.round(100*(all.Done||0)/Math.max(1,count))+"%");
+  const {totals:all,total:count,undecided,excluded}=progressTotals(nodes.values());
+  if(tracked){
+    $("ratio").textContent=count?"Issue完了 "+(all.Done||0)+" / "+count+" 件":"集計対象のIssueなし";
+    if(count)add($("ratio"),"strong","",Math.round(100*(all.Done||0)/count)+"%");
   }
   else {
     const gates=[...nodes.values()].filter(n=>n.gate).length;
@@ -63,11 +57,11 @@ function counters(){
   const empty=[...nodes.values()].filter(n=>!n.total).length;
   if(empty)badge($("legend"),"empty"," "+empty);
   if([...nodes.values()].some(n=>n.assessment))
-    add($("legend"),"span","legendHelp","色付きの枠はカンバンの進捗、判定は共通定義による全要求の結果です。");
+    add($("legend"),"span","legendHelp","進捗率には適用が決まったIssueのみ集計。適用未判定 "+undecided+" 件・対象外 "+excluded+" 件を除外。枠の色はカンバンの進捗です。");
   $("phases").replaceChildren(); $("table").replaceChildren();
   phases.forEach((p,i)=>{
     const group=[...nodes.values()].filter(n=>n.p===i);
-    const totals=aggregate(group),total=sum(Object.values(totals));
+    const {totals,total}=progressTotals(group);
     const block=add($("phases"),"button","phase p"+i,""),line=add(block,"span","info",p);
     block.onclick=()=>{
       $(mode+"-"+i).scrollIntoView({block:"start"});

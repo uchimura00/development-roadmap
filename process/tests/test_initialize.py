@@ -47,6 +47,10 @@ class InitialProject(unittest.TestCase):
             self.assertIn("example/sample", content)
             self.assertIn("example/roadmap", content)
         self.assertIn("issue_comment:", files[".github/workflows/project.yml"])
+        self.assertIn("confirm-reviewed.yml@" + pin, files[".github/workflows/confirm.yml"])
+        self.assertNotIn("pages.yml", files[".github/workflows/confirm.yml"])
+        self.assertIn("uv venv --python 3.11", files[".github/roadmap/README.md"])
+        self.assertNotIn("near-link", files[".github/roadmap/README.md"])
         for name in self.stages["stages"]:
             self.assertIn(json.dumps(name, ensure_ascii=False), files[".github/ISSUE_TEMPLATE/task.yml"])
         with TemporaryDirectory() as tmp:
@@ -78,6 +82,27 @@ class InitialProject(unittest.TestCase):
             mutate.assert_not_called()
             with self.assertRaises(ValueError):
                 gh.populate(self.config, self.plans[1:], {})
+
+    def test_planning_views_and_fields_are_safe_to_resume(self):
+        board = {"id":"p","url":"https://github.com/users/test/projects/1",
+                 "fields":{"nodes":[{"id":k,"name":k,"dataType":gh.PLANNING.get(k,"OTHER")}
+                                    for k in set(gh.TABLE_FIELDS + gh.BOARD_FIELDS)]},
+                 "views":{"nodes":[{"number":1,"id":"b","layout":"BOARD_LAYOUT","name":"カンバン"},
+                                   {"number":3,"id":"r","layout":"ROADMAP_LAYOUT","name":"Roadmap"}]}}
+        with patch.object(gh,"graphql") as api:
+            gh.planning_fields(board)
+            api.assert_not_called()
+            api.return_value = {"createProjectV2View":{"projectV2View":{"number":4}}}
+            urls = gh.planning_views(board)
+            self.assertEqual(api.call_count,2)
+            self.assertTrue(urls["Roadmap"].endswith("/3"))
+            self.assertTrue(urls["タスク一覧"].endswith("/4"))
+            self.assertEqual(api.call_args.kwargs["v"]["configuration"]["visibleFieldIds"],gh.TABLE_FIELDS)
+            self.assertEqual(list(gh.PRIORITY),["P0","P1","P2"])
+            board["fields"]["nodes"] = []
+            api.reset_mock()
+            gh.planning_fields(board)
+            self.assertEqual([c.kwargs["v"]["dataType"] for c in api.call_args_list],["DATE","DATE","NUMBER"])
 
     def test_never_populates_an_unrelated_directory(self):
         with TemporaryDirectory() as tmp, patch.object(gh, "repository") as create:

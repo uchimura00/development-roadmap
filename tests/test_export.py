@@ -65,12 +65,21 @@ class ProjectTests(TestCase):
             self.assertEqual(data["counts"], {"I02": expected})
 
     @patch("scripts.export.items")
-    def test_inaccessible_project_prevents_partial_export(self, read):
+    def test_inaccessible_project_is_isolated_and_does_not_leak_stale_data(self, read):
         for invalid in [[], [None], [card(type="REDACTED")], [dict(card(), task={"name":"unknown"})]]:
-            read.side_effect = [[card()], invalid]
-            with self.assertRaises((ValueError, RuntimeError)):
-                self.publish(self.first, self.second)
-            self.assertFalse((self.public / self.first["progress"]).exists())
+            read.side_effect = [invalid, [card()]]
+            (self.public / self.first["progress"]).write_text("old data")
+            self.publish(self.first, self.second)
+            self.assertEqual(json.loads((self.public / self.first["progress"]).read_text()), {"unavailable": True})
+            self.assertEqual(json.loads((self.public / self.second["progress"]).read_text())["counts"],
+                             {"I02": {"Done": 1}})
+
+    @patch("scripts.export.items")
+    def test_no_valid_snapshots_stops_deployment(self, read):
+        read.side_effect = [RuntimeError("private failure"), []]
+        with self.assertRaisesRegex(RuntimeError, "No project"):
+            self.publish(self.first, self.second)
+        self.assertFalse((self.public / self.first["progress"]).exists())
 
     @patch("scripts.export.items")
     def test_no_collisions_or_unrelated_files(self, read):

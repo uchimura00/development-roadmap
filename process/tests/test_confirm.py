@@ -80,9 +80,16 @@ class ConfirmationTests(unittest.TestCase):
         gate = ITEM | {"task": None, "gate": {"name": "gate"}}
         items = [ITEM, gate, ITEM | {"isArchived": True}, ITEM | {"type": "PULL_REQUEST"}]
         self.assertEqual(confirm.task_issues(DATA, PROJECT, items), {"P02": {12: True}})
-        for change in ({"type": "REDACTED"}, {"task": None}, {"gate": {"name": "gate"}}):
+        for change in ({"type": "REDACTED"}, {"gate": {"name": "gate"}}):
             with self.assertRaises(ValueError):
                 confirm.task_issues(DATA, PROJECT, [ITEM | change])
+
+    def test_missing_classification_is_scoped_to_its_own_task(self):
+        unknown = ITEM | {"task": None, "content": ITEM["content"] | {"number": 99}}
+        self.assertEqual(confirm.task_issues(DATA, PROJECT, [ITEM, unknown]), {"P02": {12: True}})
+        unknown["content"]["body"] = "### タスク\n\n" + ITEM["task"]["name"]
+        groups = confirm.task_issues(DATA, PROJECT, [ITEM, unknown])
+        self.assertEqual(groups, {"P02": {12: True, 99: False}})
 
     def propose(self, state, groups=None, before=None):
         return confirm.proposed(DATA, PROJECT, state, before or state, "merge", self.targets(),
@@ -127,20 +134,29 @@ class ConfirmationTests(unittest.TestCase):
         self.assertEqual(addition["path"], ".github/roadmap/state.json")
         self.assertEqual(json.loads(base64.b64decode(addition["contents"])), STATE)
 
+    def test_preflight_without_pr_never_writes(self):
+        with patch.object(confirm, "check_project") as check, patch.object(confirm, "commit") as commit:
+            check.return_value = None
+            self.assertIsNone(confirm.run(REPO, None))
+            check.assert_called_once()
+            with self.assertRaises(ValueError):
+                confirm.run(REPO, None, True)
+            commit.assert_not_called()
+
     def test_dry_run_and_racing_merge(self):
         self.enterContext(patch.object(confirm, "repository", return_value={"pullRequest": PR}))
         self.enterContext(patch.object(confirm, "board_items", return_value=[ITEM]))
         read = self.enterContext(patch.object(confirm, "snapshot"))
         commit = self.enterContext(patch.object(confirm, "commit"))
         read.return_value = ("base", PROJECT, STATE, STATE)
-        confirm.run(REPO, 15)
+        self.assertIsNone(confirm.run(REPO, 15))
         commit.assert_not_called()
         newer = STATE | {"requirements": {"REQ-02": {}}}
         read.side_effect = [read.return_value, ("new", PROJECT, newer, STATE),
                             ("new", PROJECT, newer, STATE)]
         commit.side_effect = [subprocess.CalledProcessError(1, "gh"), "result"]
         with patch.object(confirm.time, "sleep"):
-            confirm.run(REPO, 15, apply=True)
+            self.assertEqual(confirm.run(REPO, 15, apply=True), "result")
         self.assertEqual(commit.call_count, 2)
         self.assertEqual(commit.call_args.args[1], "new")
         self.assertEqual(commit.call_args.args[3]["requirements"], newer["requirements"])

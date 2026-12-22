@@ -189,3 +189,23 @@ class ProjectTest(TestCase):
             sync.classify({"id": "i", "milestone": None}, "card", body)
         api.assert_not_called()
         field.assert_not_called()
+
+    def test_fixing_a_form_repairs_only_missing_classification(self):
+        body = "### タスク\n\n" + next(iter(sync.CONFIG["stages"]))
+        record = issue(id="i", body="", projectItems={"nodes": []})
+        event = {"action": "opened", "issue": {"number": 7}}
+        with patch.object(sync, "repository", return_value={"issue": record}), \
+                patch.object(sync, "add_item", return_value="id") as add, \
+                patch.object(sync, "classify") as classify, patch.object(sync, "set_field") as update:
+            sync.handle(event)
+            add.assert_not_called()
+            record["body"] = event["issue"]["body"] = body
+            event["action"] = "edited"
+            sync.handle(event)
+            add.assert_called_once_with("i")
+            classify.assert_called_once_with(record, "id", body)
+            record["projectItems"]["nodes"] = [{"id": "id", "project": {"id": sync.PROJECT},
+                                              "isArchived": False, "task": {"name": "手動"}}]
+            sync.handle(event)
+            self.assertEqual(classify.call_count, 1)
+            update.assert_not_called()

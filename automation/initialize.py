@@ -34,6 +34,8 @@ def groups(model):
 def definitions(model):
     return {
         "Status": gh.options((s, "") for s in gh.STATUS),
+        "優先度": [{"name": name, "color": color, "description": ""}
+                  for name, color in gh.PRIORITY.items()],
         "工程": gh.options((s, "") for s in model["phases"]),
         "成果物": gh.options((s, "") for s in dict.fromkeys(groups(model).values())),
         "タスク": gh.options((n["name"], n["id"]) for n in model["nodes"] if not n["gate"]),
@@ -133,6 +135,7 @@ def provision(base, name, slug, title, public, existing=None):
     repo, board = prepare(base, name, slug, title, public, existing)
     print("Project", board["url"], flush=True)
     fields = gh.ensure_fields(board, definitions(model))
+    board = gh.prepare_planning(board["id"])
     config, state, stages, plans = settings(name, slug, board["id"], data, model, fields)
     milestones = gh.milestones(name, model["phases"])
     numbers = gh.populate(config, plans, milestones)
@@ -149,29 +152,23 @@ def render_files(config, state, stages, plans, numbers, board, shared, pin, titl
 - プロジェクトの進捗と共通定義の判定を区別する。途中のPRは `Refs #番号`、Issue全体の完了を確認できる最終PRだけ `Closes #番号` を使う。
 - 影響判定では変更前後と利用先を照合する。担当者の確認や実機試験を代行したことにしない。
 """
-    intro = f"# {title}\n\n[カンバン]({board['url']})"
+    links = board.get("links") or {"カンバン": board["url"]}
+    intro = f"# {title}\n\n" + " ・ ".join(f"[{label}]({url})" for label, url in links.items())
     if pages:
-        intro += f" ・ [ロードマップ]({pages}?project={config['project']})"
+        intro += f" ・ [依存関係と進捗]({pages}?project={config['project']})"
     intro += """
 
 [工程・Issueの対応と運用手順](.github/roadmap/README.md)
 
 ## 開発環境
 
-`git clone --recurse-submodules` で取得する。既にcloneした場合は `git submodule update --init` で採用版の共通定義・Skillsを用意する。
+`git clone --recurse-submodules` で取得する。既にcloneした場合は `git submodule update --init` で採用版の共通定義・Skillsを用意する。判定には [Python 3.11の準備手順](.github/roadmap/README.md#共通定義の確認) を使う。
 """
     lines = ["# タスクと判定記録", "",
              f"共通定義 {config['processVersion']} ・ [採用コード](https://github.com/{shared}/tree/{pin})",
              "", "Projectは作業の進捗、state.jsonは根拠のある草案・確定・承認の記録です。新規作成時点には判定記録がありません。未判定のタスクは適用の要否を決めてから進めます。",
-             "", "## 運用", "",
-             "1. project.json の documents に成果物IDと保存先を、applicability に条件付きタスクの適用理由を登録します。対象要求を state.json の requirements に登録し、関係する版と照合します。",
-             "2. 途中のPRは独立した行に `Refs #番号` を書きます。対象Issue全体を完了できる最終PRだけ `Closes #番号` を使います。",
-             "3. 完了条件を満たした最終PRを確認したら、最新コミットに対するGitHubのレビュー本文の先頭に `完了条件確認済み P01 #1` の形式で実際のIDと番号を書きます。マージ後に Confirm reviewed tasks の結果と判定記録を照合します。工程判定には別途承認を記録します。",
-             "4. 同期にはリポジトリのActions Secret `PROJECT_SYNC_TOKEN` を使います。ProjectとIssueのStatus同期を有効にしてください。認証情報はファイルに含めません。",
-             "", "## 共通定義の確認", "",
-             "```sh", "python3 -m pip install -r .development-roadmap/process/requirements.txt",
-             "python3 .development-roadmap/automation/evaluate.py --project .github/roadmap/project.json --state .github/roadmap/state.json",
-             "```", "", "## 初期Issue", "", "| 工程 | ID | 作業 | Issue |", "|---|---|---|---|"]
+             "", (templates / "operations.md").read_text().rstrip(),
+             "", "## 初期Issue", "", "| 工程 | ID | 作業 | Issue |", "|---|---|---|---|"]
     for row in plans:
         num = numbers[row["id"]]
         lines.append(f"| {row['phase']} | {row['id']} | {row['name']} | [#{num}](https://github.com/{repo}/issues/{num}) |")
@@ -249,6 +246,8 @@ def finish(args, result, pin):
     if pages:
         register(catalog_entry(config, board, args.title, args.catalog == "details"))
         print("public/projects.json を更新しました。公開前に集計結果を確認してください")
+    print("Projectの画面でRoadmapの開始日・終了日と工程グループ、優先度順、追加時のBacklog、"
+          "Issue双方向同期、標準PRリンク処理の無効化を確認してください。")
     print("初期化完了", args.repository, board["url"], len(numbers), "Issues")
 
 

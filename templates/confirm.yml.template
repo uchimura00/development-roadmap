@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
     inputs:
       pr:
-        description: PR番号
-        required: true
+        description: PR番号（確認のみで空欄ならProjectの接続を確認）
+        required: false
         type: string
       dry_run:
         description: 確認のみ
@@ -24,26 +24,9 @@ jobs:
       github.repository == '@REPO@' &&
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true)
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          repository: @SHARED@
-          ref: @PIN@
-          persist-credentials: false
-      - name: Install validator
-        run: |
-          python3 -m venv .venv
-          .venv/bin/python -m pip install -r process/requirements.txt
-      - name: Check review and task conditions
-        env:
-          GH_TOKEN: ${{ secrets.PROJECT_SYNC_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr }}
-          DRY_RUN: ${{ inputs.dry_run }}
-        run: |
-          if [[ "$GITHUB_EVENT_NAME" == "pull_request_target" || "$DRY_RUN" == "false" ]]; then
-            .venv/bin/python -I automation/confirm.py --apply
-          else
-            .venv/bin/python -I automation/confirm.py
-          fi
+    uses: @SHARED@/.github/workflows/confirm-reviewed.yml@@PIN@
+    with:
+      pr: ${{ format('{0}', github.event.pull_request.number || inputs.pr || '') }}
+      apply: ${{ github.event_name == 'pull_request_target' || !inputs.dry_run }}
+    secrets:
+      PROJECT_SYNC_TOKEN: ${{ secrets.PROJECT_SYNC_TOKEN }}
